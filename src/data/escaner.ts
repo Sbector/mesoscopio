@@ -12,54 +12,55 @@ export const configEscaner = {
   alturaTramoVh: 85,
   alturaExtraVh: 100,
   respuesta: 8,
+  respuestaMovil: 14,
   velocidadMaxima: 0.8,
-  velocidadMaximaMovil: 0.35,
-  snapEpsilon: 0.005,
+  velocidadMaximaMovil: 0.6,
+  fraccionReposo: 0.5,
 };
 
 export const textosInterfaz = {
   preparando: "Preparando el escáner 3D",
   cargando: "Cargando escáner 3D",
   error: "No se pudo cargar la escena del escáner.",
-  paso: "Paso",
+  paso: "",
   pistaScroll: "Desliza para recorrer la captura",
 };
 
 export const textosSecciones = {
   CAM_02_Colocar: {
-    titulo: "Coloca la pieza",
+    titulo: "Captura adaptable",
     texto:
-      "Sube el objeto a la plataforma y ajusta la altura hasta que quede centrado en el encuadre.",
+      "Una plataforma ajustable permite trabajar con objetos de distintas dimensiones y mantenerlos dentro del área de captura.",
   },
   CAM_04_Polarizador: {
-    titulo: "Ajusta el polarizador",
+    titulo: "Iluminación polarizada",
     texto:
-      "Gira el filtro para controlar los reflejos y preparar la superficie antes de la primera toma.",
+      "Un sistema de iluminación con polarización cruzada reduce los reflejos superficiales y permite registrar mejor la textura y el color de los objetos.",
   },
   CAM_05_Vuelta_general: {
-    titulo: "Primera vuelta",
+    titulo: "Captura desde múltiples ángulos",
     texto:
-      "El brazo recorre el arco mientras la luz de anillo acompaña cada toma desde el ángulo elegido.",
+      "El sistema combina distintas posiciones de cámara e iluminación para obtener imágenes que documentan la geometría del objeto.",
   },
   CAM_06_Engranes_base: {
-    titulo: "Engranes y precisión",
+    titulo: "Movimiento de precisión",
     texto:
-      "El plato gira sobre la base motorizada para registrar cada detalle con un movimiento constante.",
+      "Una plataforma motorizada controla la rotación del objeto y permite mantener movimientos constantes y repetibles durante la captura.",
   },
   CAM_07_Perfil_arco: {
-    titulo: "Recorre el arco",
+    titulo: "Sistema de captura automatizado",
     texto:
-      "Cada posición del brazo construye una nueva vista del objeto: perfil, altura y cercanía.",
+      "El desplazamiento del brazo amplía los ángulos de observación y permite registrar diferentes perfiles y alturas del objeto.",
   },
   CAM_09_Cenital: {
-    titulo: "Vista cenital",
+    titulo: "Cobertura tridimensional",
     texto:
-      "Desde arriba, la cámara completa la segunda cara del escaneo y cierra el círculo de tomas.",
+      "La combinación de vistas laterales y cenitales permite documentar distintas caras y superficies para construir una representación tridimensional más completa.",
   },
   CAM_12_Cierre: {
-    titulo: "Captura completa",
+    titulo: "Del objeto al modelo digital",
     texto:
-      "La plataforma vuelve a reposo y el brazo se retrae con el conjunto de imágenes listo para procesar.",
+      "Las imágenes obtenidas conforman un registro visual que puede procesarse mediante fotogrametría para generar modelos tridimensionales de alta fidelidad.",
   },
 };
 

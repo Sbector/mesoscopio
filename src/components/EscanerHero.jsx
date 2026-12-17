@@ -175,9 +175,11 @@ export default function EscanerHero() {
       const puntos = [
         0,
         ...seccionesActuales
-          .slice(1)
-          .map((s) =>
-            Math.min(s.pInicio + configEscaner.snapEpsilon, s.pFin - 0.0005)
+          .slice(1, -1)
+          .map(
+            (s) =>
+              s.pInicio +
+              (s.pFin - s.pInicio) * configEscaner.fraccionReposo
           ),
         1,
       ];
@@ -318,11 +320,14 @@ export default function EscanerHero() {
 
       const diff = pObjetivo - pActual;
       if (Math.abs(diff) > 0.00002) {
-        const factor = 1 - Math.exp(-configEscaner.respuesta * dt);
-        const velocidad =
-          window.innerWidth < 1024
-            ? configEscaner.velocidadMaximaMovil
-            : configEscaner.velocidadMaxima;
+        const esMovil = window.innerWidth < 1024;
+        const respuesta = esMovil
+          ? configEscaner.respuestaMovil
+          : configEscaner.respuesta;
+        const factor = 1 - Math.exp(-respuesta * dt);
+        const velocidad = esMovil
+          ? configEscaner.velocidadMaximaMovil
+          : configEscaner.velocidadMaxima;
         const maxPaso = velocidad * dt;
         let paso = diff * factor;
         if (Math.abs(paso) > maxPaso) paso = Math.sign(paso) * maxPaso;
