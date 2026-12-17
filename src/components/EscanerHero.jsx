@@ -60,6 +60,7 @@ export default function EscanerHero() {
   const rootRef = useRef(null);
   const stageRef = useRef(null);
   const canvasHostRef = useRef(null);
+  const snapLayerRef = useRef(null);
   const progressRef = useRef(null);
   const debugCamRef = useRef(null);
   const debugPRef = useRef(null);
@@ -98,6 +99,9 @@ export default function EscanerHero() {
     let rafId = 0;
     let necesitaRender = false;
     let ultimoTiempo = { w: 0, h: 0, dpr: 0 };
+    let ultimoFrame = 0;
+    let snapActivo = false;
+    let snapPrevio = null;
 
     let renderer = null;
     let scene = null;
@@ -138,6 +142,64 @@ export default function EscanerHero() {
       const recorrido = root.offsetHeight - viewportH;
       if (recorrido <= 0) return 0;
       return limitar((tope - rect.top) / recorrido, 0, 1);
+    };
+
+    const actualizarSnaps = () => {
+      const capa = snapLayerRef.current;
+      if (!capa) return;
+      const contenedor = scroller || document.documentElement;
+      const esMovil = window.matchMedia("(max-width: 1023px)").matches;
+
+      if (!esMovil || !seccionesActuales.length) {
+        if (snapActivo) {
+          contenedor.style.scrollSnapType = snapPrevio?.type ?? "";
+          snapActivo = false;
+        }
+        capa.replaceChildren();
+        return;
+      }
+
+      if (!snapActivo) {
+        snapPrevio = { type: contenedor.style.scrollSnapType };
+        contenedor.style.scrollSnapType = "y mandatory";
+        snapActivo = true;
+      }
+
+      const viewportH = scroller ? scroller.clientHeight : window.innerHeight;
+      const recorrido = root.offsetHeight - viewportH;
+      if (recorrido <= 0) {
+        capa.replaceChildren();
+        return;
+      }
+
+      const puntos = [
+        0,
+        ...seccionesActuales
+          .slice(1)
+          .map((s) =>
+            Math.min(s.pInicio + configEscaner.snapEpsilon, s.pFin - 0.0005)
+          ),
+        1,
+      ];
+      const vistos = new Set();
+      const fragmento = document.createDocumentFragment();
+      for (const p of puntos) {
+        const clave = p.toFixed(5);
+        if (vistos.has(clave)) continue;
+        vistos.add(clave);
+        const ancla = document.createElement("div");
+        ancla.style.position = "absolute";
+        ancla.style.left = "0";
+        ancla.style.right = "0";
+        ancla.style.height = "1px";
+        ancla.style.top = `${p * recorrido}px`;
+        ancla.style.scrollSnapAlign = "start";
+        ancla.style.scrollSnapStop = "always";
+        ancla.style.pointerEvents = "none";
+        ancla.setAttribute("aria-hidden", "true");
+        fragmento.appendChild(ancla);
+      }
+      capa.replaceChildren(fragmento);
     };
 
     const aplicarCamara = (w, h) => {
@@ -213,6 +275,24 @@ export default function EscanerHero() {
       scene.updateMatrixWorld(true);
       if (helperLuz) helperLuz.update();
       renderer.render(scene, camera);
+      if (debugPRef.current) debugPRef.current.textContent = p.toFixed(4);
+    };
+
+    const actualizarActiva = () => {
+      if (!seccionesActuales.length) return;
+      const idx = indiceSeccion(pActual, seccionesActuales);
+      if (idx === indiceActivo) return;
+      indiceActivo = idx;
+      setActiva(idx);
+      const seccion = seccionesActuales[idx];
+      if (debugCamRef.current) {
+        debugCamRef.current.textContent = seccion?.camara ?? "—";
+      }
+      if (debugSecRef.current) {
+        debugSecRef.current.textContent = `${dosDigitos(idx + 1)} / ${dosDigitos(
+          seccionesActuales.length
+        )}`;
+      }
     };
 
     const programarRender = () => {
@@ -232,16 +312,33 @@ export default function EscanerHero() {
         return;
       }
 
+      const ahora = performance.now();
+      const dt = ultimoFrame ? Math.min((ahora - ultimoFrame) / 1000, 0.25) : 1 / 60;
+      ultimoFrame = ahora;
+
       const diff = pObjetivo - pActual;
-      if (Math.abs(diff) > 0.00005) {
-        pActual += diff * configEscaner.suavizado;
+      if (Math.abs(diff) > 0.00002) {
+        const factor = 1 - Math.exp(-configEscaner.respuesta * dt);
+        const velocidad =
+          window.innerWidth < 1024
+            ? configEscaner.velocidadMaximaMovil
+            : configEscaner.velocidadMaxima;
+        const maxPaso = velocidad * dt;
+        let paso = diff * factor;
+        if (Math.abs(paso) > maxPaso) paso = Math.sign(paso) * maxPaso;
+        pActual += paso;
+        if (Math.abs(pObjetivo - pActual) < 0.00005) pActual = pObjetivo;
         necesitaRender = false;
+        actualizarActiva();
         renderizar(pActual);
         programarRender();
       } else if (pActual !== pObjetivo || necesitaRender) {
         pActual = pObjetivo;
         necesitaRender = false;
+        actualizarActiva();
         renderizar(pActual);
+      } else {
+        ultimoFrame = 0;
       }
     };
 
@@ -251,35 +348,21 @@ export default function EscanerHero() {
       if (progressRef.current) {
         progressRef.current.style.transform = `scaleX(${p})`;
       }
-      if (debugPRef.current) debugPRef.current.textContent = p.toFixed(4);
 
       if (!seccionesActuales.length) {
         return;
       }
 
-      const idx = indiceSeccion(p, seccionesActuales);
-      if (idx !== indiceActivo) {
-        indiceActivo = idx;
-        setActiva(idx);
+      if (movimientoReducido) {
+        const idx = indiceSeccion(p, seccionesActuales);
         const seccion = seccionesActuales[idx];
-        if (debugCamRef.current) {
-          debugCamRef.current.textContent = seccion?.camara ?? "—";
-        }
-        if (debugSecRef.current) {
-          debugSecRef.current.textContent = `${dosDigitos(idx + 1)} / ${dosDigitos(
-            seccionesActuales.length
-          )}`;
-        }
-        if (movimientoReducido) {
-          const fijo = (seccion.pInicio + seccion.pFin) / 2;
-          pActual = fijo;
-          necesitaRender = true;
-          programarRender();
-          return;
-        }
+        pActual = (seccion.pInicio + seccion.pFin) / 2;
+        actualizarActiva();
+        necesitaRender = true;
+        programarRender();
+        return;
       }
 
-      if (movimientoReducido) return;
       necesitaRender = true;
       programarRender();
     };
@@ -288,6 +371,7 @@ export default function EscanerHero() {
 
     const onResize = () => {
       aplicarAlturaStage();
+      actualizarSnaps();
       if (!listo) {
         actualizarScroll();
         return;
@@ -306,6 +390,7 @@ export default function EscanerHero() {
         } else {
           pActual = pObjetivo;
         }
+        actualizarActiva();
         necesitaRender = true;
         programarRender();
       }
@@ -462,8 +547,11 @@ export default function EscanerHero() {
           setStatus("ready");
 
           pActual = pObjetivo;
+          actualizarActiva();
           necesitaRender = true;
           actualizarScroll();
+          actualizarSnaps();
+          requestAnimationFrame(actualizarSnaps);
           programarRender();
         })
         .catch((error) => {
@@ -488,6 +576,7 @@ export default function EscanerHero() {
 
     const observerStage = new ResizeObserver(() => {
       aplicarAlturaStage();
+      actualizarSnaps();
       actualizarScroll();
       if (listo) {
         necesitaRender = true;
@@ -522,6 +611,11 @@ export default function EscanerHero() {
         mediaReducida.removeEventListener("change", onMediaChange);
       }
       if (rafId) cancelAnimationFrame(rafId);
+      if (snapActivo) {
+        const contenedor = scroller || document.documentElement;
+        contenedor.style.scrollSnapType = snapPrevio?.type ?? "";
+      }
+      snapLayerRef.current?.replaceChildren();
       if (helperLuz) {
         helperLuz.parent?.remove(helperLuz);
         helperLuz.dispose();
@@ -556,6 +650,11 @@ export default function EscanerHero() {
       className="relative w-full bg-earth-900 text-earth-50"
       style={{ height: alturaSeccion }}
     >
+      <div
+        ref={snapLayerRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0"
+      />
       <div
         ref={stageRef}
         className="sticky top-0 w-full overflow-hidden bg-earth-900"

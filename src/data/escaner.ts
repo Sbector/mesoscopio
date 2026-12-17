@@ -11,7 +11,10 @@ export const configEscaner = {
   fovOffsetMovilY: 0.1,
   alturaTramoVh: 85,
   alturaExtraVh: 100,
-  suavizado: 0.18,
+  respuesta: 8,
+  velocidadMaxima: 0.8,
+  velocidadMaximaMovil: 0.35,
+  snapEpsilon: 0.005,
 };
 
 export const textosInterfaz = {
