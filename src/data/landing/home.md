@@ -5,14 +5,14 @@ description_en: Mesoscope is a digitization, preservation, and archiving
   platform for real-world objects.
 description_es: Mesoscopio es una plataforma de digitalización, conservación y
   archivo de objetos reales.
-fundraising_goal_en: My goal is to raise funds to build the first complete
-  Mesoscopio prototype. The design is split into four modules that are
-  assembled and tested one at a time.
-fundraising_goal_es: Mi objetivo es reunir fondos para construir el primer
-  prototipo completo del mesoscopio. El diseño está dividido en cuatro módulos
-  que se arman y prueban uno a la vez.
-cta_text_en: Support the project
-cta_text_es: Apoya el proyecto
+fundraising_goal_en: So far, Mesoscopio has been developed with personal time and
+  resources. Your contribution will help build the first prototype and bring
+  the first scanning centers closer.
+fundraising_goal_es: Hasta ahora, Mesoscopio se ha desarrollado con tiempo y
+  recursos propios. Tu aportación ayudará a construir el primer prototipo y a
+  acercar los primeros centros de escaneo.
+cta_text_en: Donate
+cta_text_es: Donar
 cta_url: ""
 footer_text_en: Contact
 footer_text_es: Contacto

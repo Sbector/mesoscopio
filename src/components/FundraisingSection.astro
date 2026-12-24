@@ -1,41 +1,23 @@
 ---
-interface Item { label: string; description: string }
-
 interface Props {
   title_en?: string
   title_es?: string
   goal_en: string
   goal_es: string
-  items_en?: Item[]
-  items_es?: Item[]
   cta_text_en?: string
   cta_text_es?: string
-  /** Enlace a la campaña. Si está vacío, el botón no aparece y se muestra un aviso. */
+  /** Enlace de la plataforma de donación. Si está vacío, se muestra un botón inactivo de "próximamente". */
   cta_url?: string
-  contactEmail?: string
 }
 
 const {
-  title_en = "Fundraising goal",
-  title_es = "Objetivo de recaudación",
+  title_en = "Support the project",
+  title_es = "Apoya el proyecto",
   goal_en,
   goal_es,
-  items_en = [
-    { label: "Phone holder and polarized light", description: "Holds the phone next to a polarized light that avoids reflections. It is the first step to start test captures." },
-    { label: "Turntable and arm",                description: "The object turns step by step while the arm changes the phone's angle and distance." },
-    { label: "Pivot height",                     description: "A lead screw on the post, turned with a crank, raises or lowers the arm's center of rotation to fit objects of different sizes." },
-    { label: "Filter motor",                     description: "A servo turns the polarizing filter to switch between photos without reflections and photos that show how the surface reflects light." },
-  ],
-  items_es = [
-    { label: "Soporte del teléfono y luz polarizada", description: "Sostiene el teléfono junto a una luz polarizada que evita los reflejos. Es el primer paso para empezar las pruebas de captura." },
-    { label: "Mesa giratoria y brazo",                description: "El objeto gira por pasos mientras el brazo cambia el ángulo y la distancia del teléfono." },
-    { label: "Altura del pivote",                     description: "Un husillo en el poste, que se gira con una manivela, sube o baja el centro de giro del brazo para adaptarse a objetos de distintos tamaños." },
-    { label: "Motor del filtro",                      description: "Un servo gira el filtro polarizador para alternar entre fotos sin reflejos y fotos que muestran cómo refleja la luz la superficie." },
-  ],
-  cta_text_en = "Support the project",
-  cta_text_es = "Apoya el proyecto",
+  cta_text_en = "Donate",
+  cta_text_es = "Donar",
   cta_url = "",
-  contactEmail = "hola@sbector.com",
 } = Astro.props
 
 const ctaUrl = cta_url.trim()
@@ -43,56 +25,32 @@ const isExternal = /^https?:\/\//i.test(ctaUrl)
 ---
 
 <section id="recaudacion" class="scroll-mt-16 w-full py-16 px-4 sm:px-6 lg:px-8 bg-earth-100 dark:bg-earth-800">
-  <div class="max-w-6xl mx-auto space-y-12">
-    <div class="text-center space-y-4">
-      <h2 class="text-3xl font-bold tracking-tight text-earth-900 dark:text-earth-50">
-        <span data-i18n="en">{title_en}</span>
-        <span data-i18n="es">{title_es}</span>
-      </h2>
-      <p class="text-lg text-earth-700 dark:text-earth-300 max-w-3xl mx-auto leading-relaxed">
-        <span data-i18n="en">{goal_en}</span>
-        <span data-i18n="es">{goal_es}</span>
-      </p>
-    </div>
-
-    <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      {items_en.map((item, i) => (
-        <li class="p-6 bg-earth-50 dark:bg-earth-700 rounded-lg border border-earth-200 dark:border-earth-600 shadow-sm hover:shadow-md transition-shadow">
-          <p class="text-sm font-semibold text-clay-600 dark:text-clay-400 mb-1">
-            <span data-i18n="en">Module {i + 1}</span>
-            <span data-i18n="es">Módulo {i + 1}</span>
-          </p>
-          <h3 class="font-semibold text-lg text-earth-900 dark:text-earth-50 mb-2">
-            <span data-i18n="en">{item.label}</span>
-            <span data-i18n="es">{items_es[i]?.label ?? item.label}</span>
-          </h3>
-          <p class="text-earth-600 dark:text-earth-300 text-sm">
-            <span data-i18n="en">{item.description}</span>
-            <span data-i18n="es">{items_es[i]?.description ?? item.description}</span>
-          </p>
-        </li>
-      ))}
-    </ol>
-
-    <div class="text-center">
-      {ctaUrl ? (
-        <a
-          href={ctaUrl}
-          class="btn-primary inline-block"
-          {...(isExternal ? { target: "_blank", rel: "noopener" } : {})}
-        >
-          <span data-i18n="en">{cta_text_en}</span>
-          <span data-i18n="es">{cta_text_es}</span>
-        </a>
-      ) : (
-        <p class="text-earth-700 dark:text-earth-300">
-          <span data-i18n="en">The campaign is not open yet. Write to </span>
-          <span data-i18n="es">La campaña todavía no está abierta. Escribe a </span>
-          <a href={`mailto:${contactEmail}`} class="text-clay-600 hover:text-clay-700 dark:text-clay-400 underline">{contactEmail}</a>
-          <span data-i18n="en"> to hear when it opens.</span>
-          <span data-i18n="es"> para enterarte cuando abra.</span>
-        </p>
-      )}
-    </div>
+  <div class="max-w-3xl mx-auto text-center space-y-6">
+    <h2 class="text-3xl font-bold tracking-tight text-earth-900 dark:text-earth-50">
+      <span data-i18n="en">{title_en}</span>
+      <span data-i18n="es">{title_es}</span>
+    </h2>
+    <p class="text-lg text-earth-700 dark:text-earth-300 leading-relaxed">
+      <span data-i18n="en">{goal_en}</span>
+      <span data-i18n="es">{goal_es}</span>
+    </p>
+    {ctaUrl ? (
+      <a
+        href={ctaUrl}
+        class="btn-primary inline-block"
+        {...(isExternal ? { target: "_blank", rel: "noopener" } : {})}
+      >
+        <span data-i18n="en">{cta_text_en}</span>
+        <span data-i18n="es">{cta_text_es}</span>
+      </a>
+    ) : (
+      <span
+        class="btn-primary inline-block opacity-50 cursor-not-allowed pointer-events-none"
+        aria-disabled="true"
+      >
+        <span data-i18n="en">Donations coming soon</span>
+        <span data-i18n="es">Donaciones próximamente</span>
+      </span>
+    )}
   </div>
 </section>

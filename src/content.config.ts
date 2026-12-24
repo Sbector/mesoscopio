@@ -30,7 +30,7 @@ const landing = defineCollection({
     fundraising_goal_es: z.string(),
     cta_text_en: z.string(),
     cta_text_es: z.string(),
-    // Enlace de la campaña. Vacío = la campaña aún no abre (no se muestra el botón).
+    // Enlace de donación (PayPal o plataforma). Vacío = botón inactivo "Donaciones próximamente".
     cta_url: z.string().optional().default(""),
     footer_text_en: z.string(),
     footer_text_es: z.string(),
