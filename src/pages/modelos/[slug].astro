@@ -2,6 +2,8 @@
 import Layout from "@/layouts/Layout.astro";
 import { getCollection } from "astro:content";
 import ModelViewer from "@/components/ModelViewer.jsx";
+import ShareButton from "@/components/ShareButton.astro";
+import { descripcionParaCompartir, imagenParaCompartir } from "@/lib/compartir";
 
 export async function getStaticPaths() {
     const modelos = await getCollection("modelos");
@@ -13,15 +15,50 @@ export async function getStaticPaths() {
 }
 
 const { item } = Astro.props;
-const { title, description, model } = item.data;
+const { title, description, model, autor, medidas, preview, share_image } = item.data;
+
+// Ficha para compartir en redes (Open Graph y Twitter/X card)
+const tituloCompartir = `${title} | Mesoscopio`;
+const descripcionCompartir = descripcionParaCompartir({ title, description, autor, medidas });
+const urlCanonica = new URL(`/modelos/${item.id}`, Astro.site ?? Astro.url).href;
+const imagenCompartir = new URL(imagenParaCompartir(item.id, share_image, preview), Astro.site ?? Astro.url).href;
+const textoImagen = `Modelo 3D de ${title}, escaneado con el Mesoscopio`;
+
+// Autor y medidas del CMS que la descripción todavía no menciona
+const datosExtra = [medidas, autor && `Autor: ${autor}`].filter(
+    (d): d is string => !!d && !(description ?? "").includes(d.replace(/^Autor: /, "")),
+);
 ---
 
-<Layout title={`${title} | Mesoscopio`}>
+<Layout title={tituloCompartir} description={descripcionCompartir} lang="es">
+    <Fragment slot="head">
+        <link rel="canonical" href={urlCanonica} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Mesoscopio" />
+        <meta property="og:locale" content="es_MX" />
+        <meta property="og:title" content={tituloCompartir} />
+        <meta property="og:description" content={descripcionCompartir} />
+        <meta property="og:url" content={urlCanonica} />
+        <meta property="og:image" content={imagenCompartir} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={textoImagen} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={tituloCompartir} />
+        <meta name="twitter:description" content={descripcionCompartir} />
+        <meta name="twitter:image" content={imagenCompartir} />
+        <meta name="twitter:image:alt" content={textoImagen} />
+    </Fragment>
     <main class="grow h-full relative">
 
         <!-- ── MOBILE: 3D viewer fullscreen + floating panel ── -->
         <div class="lg:hidden absolute inset-0 bg-earth-100 dark:bg-earth-800">
             {model && <ModelViewer client:visible model={model} />}
+
+            <!-- Share button -->
+            <div class="absolute top-4 right-4 z-10">
+                <ShareButton title={tituloCompartir} text={descripcionCompartir} />
+            </div>
 
             <!-- Floating collapsible info panel -->
             <div class="absolute bottom-4 left-4 right-4 z-10" data-info-panel>
@@ -56,6 +93,9 @@ const { title, description, model } = item.data;
                         {description && (
                             <p class="text-sm text-earth-700 leading-relaxed">{description}</p>
                         )}
+                        {datosExtra.map((d) => (
+                            <p class="text-sm text-earth-700 leading-relaxed">{d}</p>
+                        ))}
                     </div>
                 </div>
             </div>
@@ -65,12 +105,18 @@ const { title, description, model } = item.data;
         <div class="hidden lg:flex lg:flex-col lg:h-full p-6 sm:p-10">
             <div class="max-w-4xl w-full mx-auto flex flex-col flex-1 min-h-0">
                 <div class="mb-4">
-                    <h1 class="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-2">{title}</h1>
+                    <div class="flex items-start justify-between gap-4 mb-2">
+                        <h1 class="text-4xl font-bold text-earth-900 dark:text-earth-50">{title}</h1>
+                        <ShareButton title={tituloCompartir} text={descripcionCompartir} class="shrink-0 mt-1 border border-earth-200" />
+                    </div>
                     {description && (
                         <p class="text-lg text-earth-600 dark:text-earth-300">
                             {description}
                         </p>
                     )}
+                    {datosExtra.map((d) => (
+                        <p class="text-lg text-earth-600 dark:text-earth-300">{d}</p>
+                    ))}
                 </div>
 
                 {/* 3D Model Viewer */}

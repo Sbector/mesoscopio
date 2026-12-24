@@ -9,8 +9,13 @@ const modelos = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string().optional(),
+    // Opcionales: se muestran en la página y en la ficha para compartir.
+    autor: z.string().optional(),
+    medidas: z.string().optional(),
     model: z.string(),
     preview: z.string().optional(),
+    // Opcional: imagen para compartir en redes (ideal 1200 x 630 px, JPG).
+    share_image: z.string().optional(),
     video: z.string().optional(),
     model_hash: z.string().optional(),
   }),

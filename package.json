@@ -11,7 +11,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "render:preview": "node scripts/render-preview.js",
-    "optimizar:escaner": "sh scripts/optimizar-escaner.sh"
+    "optimizar:escaner": "sh scripts/optimizar-escaner.sh",
+    "generar:compartir": "sh scripts/generar-imagenes-compartir.sh"
   },
   "dependencies": {
     "@astrojs/react": "^5.0.2",

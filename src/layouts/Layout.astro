@@ -28,6 +28,7 @@ const {
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
+		<slot name="head" />
 
 		<!-- Anti-FOUC: Apply light theme always -->
 		<script is:inline>
