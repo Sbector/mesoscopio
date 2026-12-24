@@ -2,6 +2,7 @@ export const configEscaner = {
   glb: "/escaner/escaner_web.glb",
   hdr: "/escaner/estudio_tenue.hdr",
   secciones: "/escaner/secciones.json",
+  draco: "/draco/",
   colorFondo: "#111827",
   colorLuz: [1, 0.92, 0.82],
   intensidadLuz: 0.08,
@@ -21,7 +22,8 @@ export const configEscaner = {
 export const textosInterfaz = {
   preparando: "Preparando el escáner 3D",
   cargando: "Cargando escáner 3D",
-  error: "No se pudo cargar la escena del escáner.",
+  error: "No se pudo cargar la escena del escáner en este dispositivo.",
+  verModelos: "Ver los objetos escaneados",
   paso: "",
   pistaScroll: "Desliza para recorrer la captura",
 };
