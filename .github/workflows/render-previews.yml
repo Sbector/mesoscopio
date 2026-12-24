@@ -2,7 +2,9 @@ name: Render model previews
 
 # Genera un video corto (WebM, 24 cuadros girando) de cada objeto escaneado
 # y lo guarda en public/previews/. Solo vuelve a renderizar los modelos cuyo
-# GLB cambió (compara el hash guardado en la ficha).
+# GLB cambió (compara el hash guardado en la ficha). Después saca del video
+# la imagen para compartir en redes (public/og/<objeto>.jpg) de los objetos
+# nuevos o cuyo video cambió.
 #
 # Corre al subir modelos o fichas a la rama que publica Netlify (v0.2),
 # por ejemplo desde Pages CMS. También se puede lanzar a mano desde
@@ -70,12 +72,15 @@ jobs:
         env:
           BASE_URL: http://localhost:4321
 
+      - name: Generate share images
+        run: sh scripts/generar-imagenes-compartir.sh --solo-nuevas
+
       - name: Commit and push
         id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add public/previews/ src/data/modelos/
+          git add public/previews/ public/og/ src/data/modelos/
           if ! git diff --staged --quiet; then
             git commit -m "chore: generate model previews [skip ci]"
             # Si alguien subió cambios mientras corría, los integra antes de subir.
