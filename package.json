@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "render:preview": "node scripts/render-preview.js"
+    "render:preview": "node scripts/render-preview.js",
+    "optimizar:escaner": "sh scripts/optimizar-escaner.sh"
   },
   "dependencies": {
     "@astrojs/react": "^5.0.2",

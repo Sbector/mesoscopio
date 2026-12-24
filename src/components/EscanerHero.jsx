@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import {
   configEscaner,
@@ -9,12 +10,24 @@ import {
   textoSeccionPorDefecto,
 } from "../data/escaner";
 
-const GLB_ESTIMADO = 13652728;
+const GLB_ESTIMADO = 1227420;
 const HDR_ESTIMADO = 68646;
 const REDUCIDO = "(prefers-reduced-motion: reduce)";
 
 function limitar(valor, min, max) {
   return Math.min(max, Math.max(min, valor));
+}
+
+function soportaWebGL() {
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(
+      window.WebGLRenderingContext &&
+        (canvas.getContext("webgl2") || canvas.getContext("webgl"))
+    );
+  } catch {
+    return false;
+  }
 }
 
 function dosDigitos(n) {
@@ -404,6 +417,12 @@ export default function EscanerHero() {
     const iniciarCarga = () => {
       if (iniciado || !vivo) return;
       iniciado = true;
+
+      if (!soportaWebGL()) {
+        setStatus("error");
+        return;
+      }
+
       setStatus("loading");
 
       const cargarSecciones = fetch(configEscaner.secciones).then((r) => {
@@ -411,17 +430,28 @@ export default function EscanerHero() {
         return r.json();
       });
 
+      const dracoLoader = new DRACOLoader();
+      dracoLoader.setDecoderPath(configEscaner.draco);
+      const gltfLoader = new GLTFLoader();
+      gltfLoader.setDRACOLoader(dracoLoader);
+
       const cargarGlb = new Promise((resolve, reject) => {
-        new GLTFLoader().load(
+        gltfLoader.load(
           configEscaner.glb,
-          resolve,
+          (gltf) => {
+            dracoLoader.dispose();
+            resolve(gltf);
+          },
           (e) => {
             glbPct = e.total
               ? limitar(e.loaded / e.total, 0, 1)
               : limitar(e.loaded / GLB_ESTIMADO, 0, 0.99);
             reportarCarga();
           },
-          reject
+          (error) => {
+            dracoLoader.dispose();
+            reject(error);
+          }
         );
       });
 
@@ -752,9 +782,15 @@ export default function EscanerHero() {
           aria-live="polite"
         >
           {status === "error" ? (
-            <p className="max-w-xs px-6 text-center text-sm text-earth-300">
-              {textosInterfaz.error}
-            </p>
+            <div className="flex max-w-xs flex-col items-center gap-4 px-6 text-center">
+              <p className="text-sm text-earth-300">{textosInterfaz.error}</p>
+              <a
+                href="/modelos"
+                className="rounded-full border border-white/20 px-4 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-earth-50 transition-colors hover:bg-white/10"
+              >
+                {textosInterfaz.verModelos}
+              </a>
+            </div>
           ) : (
             <>
               <span
