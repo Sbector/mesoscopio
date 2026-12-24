@@ -10,7 +10,7 @@ import {
   textoSeccionPorDefecto,
 } from "../data/escaner";
 
-const GLB_ESTIMADO = 1227420;
+const GLB_ESTIMADO = 743884;
 const HDR_ESTIMADO = 68646;
 const REDUCIDO = "(prefers-reduced-motion: reduce)";
 
@@ -28,6 +28,17 @@ function soportaWebGL() {
   } catch {
     return false;
   }
+}
+
+// Muestra el texto en los dos idiomas; global.css oculta el que no corresponde a html[data-lang].
+function T({ t }) {
+  if (!t || typeof t === "string") return t ?? null;
+  return (
+    <>
+      <span data-i18n="es">{t.es}</span>
+      <span data-i18n="en">{t.en}</span>
+    </>
+  );
 }
 
 function dosDigitos(n) {
@@ -716,13 +727,13 @@ export default function EscanerHero() {
                   }`}
                 >
                   <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.24em] text-clay-300/80">
-                    {textosInterfaz.paso} {dosDigitos(i + 1)} / {dosDigitos(total)}
+                    {dosDigitos(i + 1)} / {dosDigitos(total)}
                   </p>
                   <h2 className="mb-3 text-3xl font-bold text-white sm:text-4xl lg:text-5xl">
-                    {texto.titulo}
+                    <T t={texto.titulo} />
                   </h2>
                   <p className="text-base leading-relaxed text-earth-300 sm:text-lg">
-                    {texto.texto}
+                    <T t={texto.texto} />
                   </p>
                 </div>
               </article>
@@ -783,12 +794,12 @@ export default function EscanerHero() {
         >
           {status === "error" ? (
             <div className="flex max-w-xs flex-col items-center gap-4 px-6 text-center">
-              <p className="text-sm text-earth-300">{textosInterfaz.error}</p>
+              <p className="text-sm text-earth-300"><T t={textosInterfaz.error} /></p>
               <a
                 href="/modelos"
                 className="rounded-full border border-white/20 px-4 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-earth-50 transition-colors hover:bg-white/10"
               >
-                {textosInterfaz.verModelos}
+                <T t={textosInterfaz.verModelos} />
               </a>
             </div>
           ) : (
@@ -798,9 +809,13 @@ export default function EscanerHero() {
                 aria-hidden="true"
               />
               <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-earth-400">
-                {status === "idle"
-                  ? textosInterfaz.preparando
-                  : textosInterfaz.cargando}
+                <T
+                  t={
+                    status === "idle"
+                      ? textosInterfaz.preparando
+                      : textosInterfaz.cargando
+                  }
+                />
               </p>
               <div className="h-[2px] w-40 overflow-hidden rounded-full bg-white/10">
                 <div
