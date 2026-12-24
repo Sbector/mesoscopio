@@ -1,12 +1,28 @@
 name: Render model previews
 
+# Genera un video corto (WebM, 24 cuadros girando) de cada objeto escaneado
+# y lo guarda en public/previews/. Solo vuelve a renderizar los modelos cuyo
+# GLB cambió (compara el hash guardado en la ficha). Después saca del video
+# la imagen para compartir en redes (public/og/<objeto>.jpg) de los objetos
+# nuevos o cuyo video cambió.
+#
+# Corre al subir modelos o fichas a la rama que publica Netlify (v0.2),
+# por ejemplo desde Pages CMS. También se puede lanzar a mano desde
+# la pestaña Actions de GitHub.
+
 on:
   push:
     branches:
-      - main
+      - v0.2
     paths:
       - "public/models/**/*.glb"
       - "src/data/modelos/**/*.md"
+  workflow_dispatch:
+
+# Evita dos corridas a la vez sobre la misma rama (chocarían al hacer push).
+concurrency:
+  group: render-previews-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   render:
@@ -56,23 +72,30 @@ jobs:
         env:
           BASE_URL: http://localhost:4321
 
+      - name: Generate share images
+        run: sh scripts/generar-imagenes-compartir.sh --solo-nuevas
+
       - name: Commit and push
         id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add public/previews/ src/data/modelos/
+          git add public/previews/ public/og/ src/data/modelos/
           if ! git diff --staged --quiet; then
             git commit -m "chore: generate model previews [skip ci]"
-            git push
+            # Si alguien subió cambios mientras corría, los integra antes de subir.
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
             echo "committed=true" >> $GITHUB_OUTPUT
           else
             echo "committed=false" >> $GITHUB_OUTPUT
           fi
 
+      # Netlify no construye commits con [skip ci], así que se le avisa con
+      # el build hook. El hook debe apuntar a la rama v0.2 en Netlify.
       - name: Trigger Netlify deploy
         if: steps.commit.outputs.committed == 'true'
         run: |
-          curl -X POST ${{ secrets.NETLIFY_BUILD_HOOK_URL }} \
+          curl -fsS -X POST "${{ secrets.NETLIFY_BUILD_HOOK_URL }}" \
             -H "Content-Type: application/json" \
             -d '{}'

@@ -21,6 +21,16 @@ content:
         type: text
         required: false
 
+      - name: autor
+        label: Autor (opcional)
+        type: string
+        required: false
+
+      - name: medidas
+        label: Medidas (opcional, ej. 3.7 x 6 x 5.9 cm)
+        type: string
+        required: false
+
       - name: model
         label: Modelo (.glb)
         type: file
@@ -29,6 +39,11 @@ content:
 
       - name: preview
         label: Imagen preview
+        type: image
+        required: false
+
+      - name: share_image
+        label: Imagen para compartir en redes (opcional, 1200 x 630 px)
         type: image
         required: false
 
