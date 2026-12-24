@@ -1,0 +1,80 @@
+---
+// Botón para compartir la página de un objeto.
+// En el celular abre el menú de compartir del sistema (WhatsApp, Telegram, etc.).
+// Donde no existe ese menú (casi todas las computadoras), copia el enlace.
+interface Props {
+  title: string;
+  text?: string;
+  class?: string;
+}
+
+const { title, text = "", class: className = "" } = Astro.props;
+---
+
+<button
+  type="button"
+  data-share-button
+  data-share-title={title}
+  data-share-text={text}
+  class:list={[
+    "inline-flex items-center gap-2 rounded-full bg-white/80 backdrop-blur-sm shadow-md px-3 py-2 text-sm font-medium text-earth-800 hover:bg-white active:scale-95 transition",
+    className,
+  ]}
+>
+  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v13" />
+  </svg>
+  <span data-share-label="compartir">
+    <span data-i18n="es">Compartir</span><span data-i18n="en">Share</span>
+  </span>
+  <span data-share-label="copiado" hidden>
+    <span data-i18n="es">Enlace copiado</span><span data-i18n="en">Link copied</span>
+  </span>
+</button>
+
+<script>
+  function initShareButtons() {
+    document.querySelectorAll<HTMLButtonElement>("[data-share-button]").forEach((btn) => {
+      if (btn.dataset.shareReady) return;
+      btn.dataset.shareReady = "1";
+
+      btn.addEventListener("click", async () => {
+        const url = location.origin + location.pathname;
+        const title = btn.dataset.shareTitle || document.title;
+        const text = btn.dataset.shareText || "";
+
+        if (navigator.share) {
+          try {
+            await navigator.share({ title, text, url });
+          } catch {
+            // La persona cerró el menú de compartir: no hay nada que hacer.
+          }
+          return;
+        }
+
+        try {
+          await navigator.clipboard.writeText(url);
+        } catch {
+          window.prompt("Copia este enlace:", url);
+          return;
+        }
+        const normal = btn.querySelector<HTMLElement>('[data-share-label="compartir"]');
+        const copiado = btn.querySelector<HTMLElement>('[data-share-label="copiado"]');
+        if (!normal || !copiado) return;
+        normal.hidden = true;
+        copiado.hidden = false;
+        setTimeout(() => {
+          normal.hidden = false;
+          copiado.hidden = true;
+        }, 2000);
+      });
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initShareButtons);
+  } else {
+    initShareButtons();
+  }
+  document.addEventListener("astro:page-load", initShareButtons);
+</script>

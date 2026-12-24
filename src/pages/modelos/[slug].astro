@@ -2,6 +2,7 @@
 import Layout from "@/layouts/Layout.astro";
 import { getCollection } from "astro:content";
 import ModelViewer from "@/components/ModelViewer.jsx";
+import ShareButton from "@/components/ShareButton.astro";
 import { descripcionParaCompartir, imagenParaCompartir } from "@/lib/compartir";
 
 export async function getStaticPaths() {
@@ -54,6 +55,11 @@ const datosExtra = [medidas, autor && `Autor: ${autor}`].filter(
         <div class="lg:hidden absolute inset-0 bg-earth-100 dark:bg-earth-800">
             {model && <ModelViewer client:visible model={model} />}
 
+            <!-- Share button -->
+            <div class="absolute top-4 right-4 z-10">
+                <ShareButton title={tituloCompartir} text={descripcionCompartir} />
+            </div>
+
             <!-- Floating collapsible info panel -->
             <div class="absolute bottom-4 left-4 right-4 z-10" data-info-panel>
                 <!-- Toggle button (always visible) -->
@@ -99,7 +105,10 @@ const datosExtra = [medidas, autor && `Autor: ${autor}`].filter(
         <div class="hidden lg:flex lg:flex-col lg:h-full p-6 sm:p-10">
             <div class="max-w-4xl w-full mx-auto flex flex-col flex-1 min-h-0">
                 <div class="mb-4">
-                    <h1 class="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-2">{title}</h1>
+                    <div class="flex items-start justify-between gap-4 mb-2">
+                        <h1 class="text-4xl font-bold text-earth-900 dark:text-earth-50">{title}</h1>
+                        <ShareButton title={tituloCompartir} text={descripcionCompartir} class="shrink-0 mt-1 border border-earth-200" />
+                    </div>
                     {description && (
                         <p class="text-lg text-earth-600 dark:text-earth-300">
                             {description}
