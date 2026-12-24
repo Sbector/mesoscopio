@@ -6,9 +6,11 @@ interface Props {
   title: string;
   text?: string;
   class?: string;
+  /** Solo el ícono, sin fondo (para meterlo en una barra, como el panel del celular). */
+  compacto?: boolean;
 }
 
-const { title, text = "", class: className = "" } = Astro.props;
+const { title, text = "", class: className = "", compacto = false } = Astro.props;
 ---
 
 <button
@@ -16,15 +18,18 @@ const { title, text = "", class: className = "" } = Astro.props;
   data-share-button
   data-share-title={title}
   data-share-text={text}
+  aria-label="Compartir"
   class:list={[
-    "inline-flex items-center gap-2 rounded-full bg-white/80 backdrop-blur-sm shadow-md px-3 py-2 text-sm font-medium text-earth-800 hover:bg-white active:scale-95 transition",
+    compacto
+      ? "inline-flex items-center gap-1.5 rounded-lg p-1.5 text-sm font-medium text-earth-600 hover:bg-earth-100 active:scale-95 transition"
+      : "inline-flex items-center gap-2 rounded-full bg-white/80 backdrop-blur-sm shadow-md px-3 py-2 text-sm font-medium text-earth-800 hover:bg-white active:scale-95 transition",
     className,
   ]}
 >
-  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+  <svg class:list={[compacto ? "w-5 h-5" : "w-4 h-4"]} fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
     <path stroke-linecap="round" stroke-linejoin="round" d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v13" />
   </svg>
-  <span data-share-label="compartir">
+  <span data-share-label="compartir" class:list={[compacto && "sr-only"]}>
     <span data-i18n="es">Compartir</span><span data-i18n="en">Share</span>
   </span>
   <span data-share-label="copiado" hidden>

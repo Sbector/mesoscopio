@@ -55,11 +55,6 @@ const datosExtra = [medidas, autor && `Autor: ${autor}`].filter(
         <div class="lg:hidden absolute inset-0 bg-earth-100 dark:bg-earth-800">
             {model && <ModelViewer client:visible model={model} />}
 
-            <!-- Share button -->
-            <div class="absolute top-4 right-4 z-10">
-                <ShareButton title={tituloCompartir} text={descripcionCompartir} />
-            </div>
-
             <!-- Floating collapsible info panel -->
             <div class="absolute bottom-4 left-4 right-4 z-10" data-info-panel>
                 <!-- Toggle button (always visible) -->
@@ -69,7 +64,7 @@ const datosExtra = [medidas, autor && `Autor: ${autor}`].filter(
                     aria-expanded="true"
                     aria-controls="panel-content"
                 >
-                    <span class="font-bold text-earth-900 text-sm">{title}</span>
+                    <span class="font-bold text-earth-900 text-sm min-w-0 truncate pr-10">{title}</span>
                     <svg
                         data-panel-icon
                         class="w-5 h-5 text-earth-600 transition-transform duration-300"
@@ -81,6 +76,12 @@ const datosExtra = [medidas, autor && `Autor: ${autor}`].filter(
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                     </svg>
                 </button>
+
+                <!-- Share button, inside the panel bar next to the arrow
+                     (top corners are taken by auto-rotate and fullscreen) -->
+                <div class="absolute top-1.5 right-10">
+                    <ShareButton title={tituloCompartir} text={descripcionCompartir} compacto />
+                </div>
 
                 <!-- Collapsible content (expanded by default) -->
                 <div
