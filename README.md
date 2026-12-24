@@ -1,46 +1,72 @@
-# Astro Starter Kit: Basics
+# Mesoscopio
 
-```sh
-pnpm create astro@latest -- --template basics
-```
+Sitio web del Mesoscopio, un escáner 3D de mesa que usa un teléfono para fotogrametría con luz polarizada cruzada. El sitio presenta el dispositivo y funciona como un museo virtual de los objetos escaneados con él, curado por el público.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+En línea: <https://mesosc.sbector.com>
 
-## 🚀 Project Structure
+## Qué hay en el sitio
 
-Inside of your Astro project, you'll see the following folders and files:
+- **Inicio**: escena 3D del escáner que explica, al desplazarse, cómo funciona.
+- **Objetos** (`/modelos`): galería de objetos escaneados; cada uno tiene su ficha y un visor 3D.
+- **Acerca de** (`/about`): el proyecto, formas de participar y apoyo.
+
+## Tecnología
+
+- [Astro](https://astro.build) 6 con React.
+- [three.js](https://threejs.org) y react-three-fiber / drei para los visores 3D.
+- Tailwind CSS 4.
+- [Pages CMS](https://pagescms.org) para editar las fichas de objetos y los textos (configuración en `.pages.yml`).
+
+## Estructura
 
 ```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+public/
+  models/        Modelos GLB de los objetos (los sube Pages CMS)
+  previews/      Videos WebM de vista previa (los genera la acción de GitHub)
+  escaner/       Escena GLB del escáner para el inicio
+  draco/         Decodificador Draco para modelos comprimidos
+src/
+  data/modelos/  Una ficha .md por objeto (título, descripción, modelo)
+  data/landing/  Textos de las páginas
+  components/    Componentes Astro y React (visores, secciones)
+  layouts/       Plantilla común de las páginas
+  pages/         Rutas del sitio
+  web_export/    Escena del escáner tal como sale de Blender
+scripts/
+  render-preview.js     Genera los videos de vista previa
+  optimizar-escaner.sh  Aligera la escena del escáner para la web
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+## Trabajar en local
 
-## 🧞 Commands
+Requiere Node 22.12 o superior y pnpm 10.
 
-All commands are run from the root of the project, from a terminal:
+```sh
+pnpm install
+pnpm dev        # servidor local en http://localhost:4321
+pnpm build      # compila el sitio en dist/
+pnpm preview    # sirve dist/ para revisarlo antes de publicar
+```
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
+Otros comandos:
 
-## 👀 Want to learn more?
+```sh
+pnpm optimizar:escaner   # regenera public/escaner/escaner_web.glb desde src/web_export/
+pnpm render:preview      # genera videos de vista previa (requiere pnpm preview corriendo y ffmpeg)
+```
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+## Agregar un objeto
+
+1. En Pages CMS, en **Modelos 3D**, crear una ficha con título, descripción y el archivo `.glb`.
+2. Al guardar, Pages CMS hace un commit en la rama elegida en su selector de ramas, que debe ser `v0.2`.
+3. La acción **Render model previews** genera el video de vista previa, lo sube al repositorio y pide a Netlify que vuelva a publicar.
+
+## Publicación
+
+El sitio se publica en Netlify desde la rama `v0.2`. La compilación se configura en el panel de Netlify (no hay `netlify.toml`): comando `pnpm build`, carpeta `dist`.
+
+Cada pull request contra `v0.2` genera una vista previa en Netlify. Los cambios se publican al hacer merge.
+
+### Acción de vistas previas
+
+`.github/workflows/render-previews.yml` corre cuando cambian modelos o fichas en `v0.2`, o a mano desde la pestaña Actions. Necesita el secreto `NETLIFY_BUILD_HOOK_URL`, que debe ser un build hook de Netlify apuntando a la rama `v0.2`.
