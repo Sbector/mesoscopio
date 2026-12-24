@@ -5,68 +5,88 @@ export const configEscaner = {
   draco: "/draco/",
   colorFondo: "#111827",
   colorLuz: [1, 0.92, 0.82],
-  intensidadLuz: 0.08,
+  intensidadLuz: 1.2,
   decayLuz: 2,
-  intensidadEntorno: 0.35,
+  intensidadEntorno: 1.0,
   fovOffsetEscritorio: 0.18,
   fovOffsetMovilY: 0.1,
   alturaTramoVh: 85,
   alturaExtraVh: 100,
-  respuesta: 8,
-  respuestaMovil: 14,
-  velocidadMaxima: 0.8,
-  velocidadMaximaMovil: 0.6,
-  fraccionReposo: 0.5,
+  // Cada tarjeta reproduce su bloque de la animación y se detiene al terminar.
+  velocidadBloque: 1.2, // veces la velocidad original al avanzar
+  velocidadRetroceso: 3, // veces la velocidad original al regresar
+  duracionMaximaSalto: 2.5, // segundos como máximo al saltar varias tarjetas
 };
 
+// Textos en español e inglés; el sitio muestra uno u otro según html[data-lang].
 export const textosInterfaz = {
-  preparando: "Preparando el escáner 3D",
-  cargando: "Cargando escáner 3D",
-  error: "No se pudo cargar la escena del escáner en este dispositivo.",
-  verModelos: "Ver los objetos escaneados",
-  paso: "",
-  pistaScroll: "Desliza para recorrer la captura",
+  preparando: { es: "Preparando el escáner 3D", en: "Preparing the 3D scanner" },
+  cargando: { es: "Cargando escáner 3D", en: "Loading 3D scanner" },
+  error: {
+    es: "No se pudo cargar la escena del escáner en este dispositivo.",
+    en: "The scanner scene could not be loaded on this device.",
+  },
+  verModelos: { es: "Ver los objetos escaneados", en: "See the scanned objects" },
+  pistaScroll: { es: "Desliza para recorrer la captura", en: "Scroll to follow the capture" },
 };
 
+// Una entrada por cámara de public/escaner/secciones.json, en orden.
 export const textosSecciones = {
-  CAM_02_Colocar: {
-    titulo: "Captura adaptable",
-    texto:
-      "Una plataforma ajustable permite trabajar con objetos de distintas dimensiones y mantenerlos dentro del área de captura.",
+  CAM_01_Objeto: {
+    titulo: { es: "Coloca el objeto", en: "Place the object" },
+    texto: {
+      es: "El objeto se coloca sobre una mesa giratoria, frente a un fondo negro que lo aísla del entorno.",
+      en: "The object rests on a turntable in front of a black backdrop that isolates it from its surroundings.",
+    },
   },
-  CAM_04_Polarizador: {
-    titulo: "Iluminación polarizada",
-    texto:
-      "Un sistema de iluminación con polarización cruzada reduce los reflejos superficiales y permite registrar mejor la textura y el color de los objetos.",
+  CAM_02_Altura: {
+    titulo: { es: "Ajusta la altura", en: "Adjust the height" },
+    texto: {
+      es: "Una manivela sube o baja el brazo hasta alinearlo con el centro del objeto, y el teléfono se acerca a la distancia adecuada.",
+      en: "A hand crank raises or lowers the arm until it lines up with the center of the object, and the phone moves to the right distance.",
+    },
   },
-  CAM_05_Vuelta_general: {
-    titulo: "Captura desde múltiples ángulos",
-    texto:
-      "El sistema combina distintas posiciones de cámara e iluminación para obtener imágenes que documentan la geometría del objeto.",
+  CAM_03_Luz: {
+    titulo: { es: "Luz sin reflejos", en: "Light without glare" },
+    texto: {
+      es: "Alrededor del lente, la luz pasa por un filtro polarizador. Un segundo filtro frente a la cámara se gira para eliminar los brillos y conservar el color real de la superficie.",
+      en: "Around the lens, light passes through a polarizing filter. A second filter in front of the camera is turned to remove glare and keep the true color of the surface.",
+    },
   },
-  CAM_06_Engranes_base: {
-    titulo: "Movimiento de precisión",
-    texto:
-      "Una plataforma motorizada controla la rotación del objeto y permite mantener movimientos constantes y repetibles durante la captura.",
+  CAM_04_Giro: {
+    titulo: { es: "La mesa gira", en: "The table turns" },
+    texto: {
+      es: "La mesa gira por pasos y, en cada pausa, el teléfono toma una fotografía hasta completar una vuelta.",
+      en: "The table turns in steps, and the phone takes a photograph at each pause until it completes a full turn.",
+    },
   },
-  CAM_07_Perfil_arco: {
-    titulo: "Sistema de captura automatizado",
-    texto:
-      "El desplazamiento del brazo amplía los ángulos de observación y permite registrar diferentes perfiles y alturas del objeto.",
+  CAM_05_Brazo: {
+    titulo: { es: "El brazo cambia de ángulo", en: "The arm changes angle" },
+    texto: {
+      es: "Al terminar cada vuelta, el brazo sube en arco alrededor del objeto y la mesa vuelve a girar, para fotografiarlo desde distintas alturas.",
+      en: "After each turn, the arm rises in an arc around the object and the table turns again, photographing it from different heights.",
+    },
   },
-  CAM_09_Cenital: {
-    titulo: "Cobertura tridimensional",
-    texto:
-      "La combinación de vistas laterales y cenitales permite documentar distintas caras y superficies para construir una representación tridimensional más completa.",
+  CAM_06_Voltear: {
+    titulo: { es: "Todas sus caras", en: "Every side" },
+    texto: {
+      es: "Una vista casi cenital completa la parte superior. Después, el objeto se voltea y la captura se repite para registrar también su base.",
+      en: "A nearly overhead view completes the top. The object is then turned over and the capture is repeated to record its base as well.",
+    },
   },
-  CAM_12_Cierre: {
-    titulo: "Del objeto al modelo digital",
-    texto:
-      "Las imágenes obtenidas conforman un registro visual que puede procesarse mediante fotogrametría para generar modelos tridimensionales de alta fidelidad.",
+  CAM_07_Modelo: {
+    titulo: { es: "Del objeto al modelo 3D", en: "From object to 3D model" },
+    texto: {
+      es: "Las fotografías se procesan con fotogrametría: un programa encuentra puntos en común entre ellas y reconstruye la forma y el color del objeto en un modelo tridimensional.",
+      en: "The photographs are processed with photogrammetry: software finds points shared between them and rebuilds the object's shape and color as a three-dimensional model.",
+    },
   },
 };
 
 export const textoSeccionPorDefecto = {
-  titulo: "Escaneo en curso",
-  texto: "La escena recorre el proceso de captura del escáner.",
+  titulo: { es: "Escaneo en curso", en: "Scan in progress" },
+  texto: {
+    es: "La escena recorre el proceso de captura del escáner.",
+    en: "The scene follows the scanner's capture process.",
+  },
 };

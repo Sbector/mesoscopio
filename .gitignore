@@ -25,3 +25,5 @@ pnpm-debug.log*
 
 # Agents
 .agents/
+# caché de Python
+__pycache__/

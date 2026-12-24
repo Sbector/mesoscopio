@@ -1,0 +1,12 @@
+{
+  "name": "escena-v2",
+  "private": true,
+  "type": "module",
+  "description": "Arma la escena 3D del inicio con el mesoscopio v2",
+  "dependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "draco3dgltf": "^1.5.7"
+  }
+}

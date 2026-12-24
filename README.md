@@ -31,10 +31,11 @@ src/
   components/    Componentes Astro y React (visores, secciones)
   layouts/       Plantilla común de las páginas
   pages/         Rutas del sitio
-  web_export/    Escena del escáner tal como sale de Blender
+  web_export/    Escena anterior del escáner tal como salió de Blender
 scripts/
   render-preview.js     Genera los videos de vista previa
-  optimizar-escaner.sh  Aligera la escena del escáner para la web
+  escena-v2/            Genera la escena del inicio con el mesoscopio v2 (ver su README)
+  optimizar-escaner.sh  Aligeraba la escena anterior; no usar con la escena v2
 ```
 
 ## Trabajar en local
@@ -51,7 +52,7 @@ pnpm preview    # sirve dist/ para revisarlo antes de publicar
 Otros comandos:
 
 ```sh
-pnpm optimizar:escaner   # regenera public/escaner/escaner_web.glb desde src/web_export/
+pnpm escena:v2           # regenera public/escaner/escaner_web.glb con el mesoscopio v2 (requiere Python con cadquery)
 pnpm render:preview      # genera videos de vista previa (requiere pnpm preview corriendo y ffmpeg)
 ```
 

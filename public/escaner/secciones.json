@@ -1,67 +1,40 @@
 {
- "duracion_s": 28.21,
+ "duracion_s": 33.5,
  "secciones": [
   {
-   "camara": "CAM_02_Colocar",
-   "pInicio": 0.0,
-   "pFin": 0.071,
-   "pasos": [
-    "3_Coloca_objeto",
-    "4_Ajusta_altura"
-   ]
+   "camara": "CAM_01_Objeto",
+   "pInicio": 0,
+   "pFin": 0.1194
   },
   {
-   "camara": "CAM_04_Polarizador",
-   "pInicio": 0.071,
-   "pFin": 0.1154,
-   "pasos": [
-    "5_Polarizador"
-   ]
+   "camara": "CAM_02_Altura",
+   "pInicio": 0.1194,
+   "pFin": 0.2537
   },
   {
-   "camara": "CAM_05_Vuelta_general",
-   "pInicio": 0.1154,
-   "pFin": 0.2337,
-   "pasos": [
-    "Cara1_Arco15"
-   ]
+   "camara": "CAM_03_Luz",
+   "pInicio": 0.2537,
+   "pFin": 0.3881
   },
   {
-   "camara": "CAM_06_Engranes_base",
-   "pInicio": 0.2337,
-   "pFin": 0.3284,
-   "pasos": [
-    "Cara1_Arco35"
-   ]
+   "camara": "CAM_04_Giro",
+   "pInicio": 0.3881,
+   "pFin": 0.5522
   },
   {
-   "camara": "CAM_07_Perfil_arco",
-   "pInicio": 0.3284,
-   "pFin": 0.5651,
-   "pasos": [
-    "Cara1_Arco55",
-    "6_Rueda_objeto",
-    "9_Acerca_celular"
-   ]
+   "camara": "CAM_05_Brazo",
+   "pInicio": 0.5522,
+   "pFin": 0.7463
   },
   {
-   "camara": "CAM_09_Cenital",
-   "pInicio": 0.5651,
-   "pFin": 0.8018,
-   "pasos": [
-    "Cara2_Arco15",
-    "Cara2_Arco35"
-   ]
+   "camara": "CAM_06_Voltear",
+   "pInicio": 0.7463,
+   "pFin": 0.8806
   },
   {
-   "camara": "CAM_12_Cierre",
-   "pInicio": 0.8018,
-   "pFin": 1.0,
-   "pasos": [
-    "Cara2_Arco55",
-    "8_Vuelve_a_reposo",
-    "10_Retrae_brazo"
-   ]
+   "camara": "CAM_07_Modelo",
+   "pInicio": 0.8806,
+   "pFin": 1
   }
  ]
 }

@@ -12,6 +12,7 @@
     "astro": "astro",
     "render:preview": "node scripts/render-preview.js",
     "optimizar:escaner": "sh scripts/optimizar-escaner.sh",
+    "escena:v2": "sh scripts/escena-v2/construir.sh",
     "generar:compartir": "sh scripts/generar-imagenes-compartir.sh"
   },
   "dependencies": {
