@@ -45,11 +45,10 @@ function dosDigitos(n) {
   return String(n).padStart(2, "0");
 }
 
-function indiceSeccion(p, secciones) {
-  if (!secciones.length) return 0;
-  const idx = secciones.findIndex((s) => p >= s.pInicio && p < s.pFin);
-  if (idx >= 0) return idx;
-  return p >= 1 ? secciones.length - 1 : 0;
+// El scroll se reparte en tramos iguales, uno por tarjeta.
+function indiceSeccion(p, total) {
+  if (!total) return 0;
+  return Math.min(total - 1, Math.max(0, Math.floor(p * total)));
 }
 
 function buscarContenedorScroll(el) {
@@ -120,6 +119,7 @@ export default function EscanerHero() {
     let indiceActivo = -1;
     let pObjetivo = 0;
     let pActual = 0;
+    let velocidad = 0; // progreso de la animación por segundo
     let rafId = 0;
     let necesitaRender = false;
     let ultimoTiempo = { w: 0, h: 0, dpr: 0 };
@@ -196,17 +196,8 @@ export default function EscanerHero() {
         return;
       }
 
-      const puntos = [
-        0,
-        ...seccionesActuales
-          .slice(1, -1)
-          .map(
-            (s) =>
-              s.pInicio +
-              (s.pFin - s.pInicio) * configEscaner.fraccionReposo
-          ),
-        1,
-      ];
+      const n = seccionesActuales.length;
+      const puntos = [0, ...seccionesActuales.slice(1, -1).map((_, i) => (i + 1.5) / n), 1];
       const vistos = new Set();
       const fragmento = document.createDocumentFragment();
       for (const p of puntos) {
@@ -304,10 +295,8 @@ export default function EscanerHero() {
       if (debugPRef.current) debugPRef.current.textContent = p.toFixed(4);
     };
 
-    const actualizarActiva = () => {
-      if (!seccionesActuales.length) return;
-      const idx = indiceSeccion(pActual, seccionesActuales);
-      if (idx === indiceActivo) return;
+    const actualizarActiva = (idx) => {
+      if (!seccionesActuales.length || idx === indiceActivo) return;
       indiceActivo = idx;
       setActiva(idx);
       const seccion = seccionesActuales[idx];
@@ -342,58 +331,55 @@ export default function EscanerHero() {
       const dt = ultimoFrame ? Math.min((ahora - ultimoFrame) / 1000, 0.25) : 1 / 60;
       ultimoFrame = ahora;
 
+      // Reproduce el bloque a velocidad constante y se detiene al llegar a su final.
       const diff = pObjetivo - pActual;
-      if (Math.abs(diff) > 0.00002) {
-        const esMovil = window.innerWidth < 1024;
-        const respuesta = esMovil
-          ? configEscaner.respuestaMovil
-          : configEscaner.respuesta;
-        const factor = 1 - Math.exp(-respuesta * dt);
-        const velocidad = esMovil
-          ? configEscaner.velocidadMaximaMovil
-          : configEscaner.velocidadMaxima;
-        const maxPaso = velocidad * dt;
-        let paso = diff * factor;
-        if (Math.abs(paso) > maxPaso) paso = Math.sign(paso) * maxPaso;
-        pActual += paso;
-        if (Math.abs(pObjetivo - pActual) < 0.00005) pActual = pObjetivo;
+      if (Math.abs(diff) > 1e-6) {
+        const paso = Math.min(Math.abs(diff), velocidad * dt);
+        pActual += Math.sign(diff) * paso;
         necesitaRender = false;
-        actualizarActiva();
         renderizar(pActual);
         programarRender();
-      } else if (pActual !== pObjetivo || necesitaRender) {
+      } else if (necesitaRender) {
         pActual = pObjetivo;
         necesitaRender = false;
-        actualizarActiva();
         renderizar(pActual);
       } else {
         ultimoFrame = 0;
       }
     };
 
+    // Al llegar a una tarjeta, su bloque corre hasta el final de su tramo de la animación.
+    // Hacia atrás rebobina más rápido; un salto largo se acorta a duracionMaximaSalto.
+    const irASeccion = (idx) => {
+      const seccion = seccionesActuales[idx];
+      if (!seccion || !clip) return;
+      pObjetivo = seccion.pFin;
+      if (movimientoReducido) {
+        pActual = pObjetivo;
+      } else {
+        const duracion = clip.duration || 1;
+        const segundos = Math.abs(pObjetivo - pActual) * duracion;
+        const ritmo =
+          pObjetivo >= pActual
+            ? configEscaner.velocidadBloque
+            : configEscaner.velocidadRetroceso;
+        velocidad =
+          Math.max(ritmo, segundos / configEscaner.duracionMaximaSalto) / duracion;
+      }
+      necesitaRender = true;
+      programarRender();
+    };
+
     const actualizarScroll = () => {
       const p = progresoActual();
-      pObjetivo = p;
       if (progressRef.current) {
         progressRef.current.style.transform = `scaleX(${p})`;
       }
-
-      if (!seccionesActuales.length) {
-        return;
-      }
-
-      if (movimientoReducido) {
-        const idx = indiceSeccion(p, seccionesActuales);
-        const seccion = seccionesActuales[idx];
-        pActual = (seccion.pInicio + seccion.pFin) / 2;
-        actualizarActiva();
-        necesitaRender = true;
-        programarRender();
-        return;
-      }
-
-      necesitaRender = true;
-      programarRender();
+      if (!seccionesActuales.length) return;
+      const idx = indiceSeccion(p, seccionesActuales.length);
+      if (idx === indiceActivo) return;
+      actualizarActiva(idx);
+      irASeccion(idx);
     };
 
     const onScroll = () => actualizarScroll();
@@ -413,13 +399,7 @@ export default function EscanerHero() {
     const onMediaChange = (e) => {
       movimientoReducido = e.matches;
       if (listo) {
-        if (movimientoReducido && seccionesActuales.length) {
-          const seccion = seccionesActuales[indiceSeccion(pObjetivo, seccionesActuales)];
-          pActual = (seccion.pInicio + seccion.pFin) / 2;
-        } else {
-          pActual = pObjetivo;
-        }
-        actualizarActiva();
+        if (movimientoReducido) pActual = pObjetivo;
         necesitaRender = true;
         programarRender();
       }
@@ -592,8 +572,9 @@ export default function EscanerHero() {
           setCarga(1);
           setStatus("ready");
 
-          pActual = pObjetivo;
-          actualizarActiva();
+          // Empieza desde el inicio y corre el bloque de la tarjeta visible.
+          pActual = 0;
+          indiceActivo = -1;
           necesitaRender = true;
           actualizarScroll();
           actualizarSnaps();

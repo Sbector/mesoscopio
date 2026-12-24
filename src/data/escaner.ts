@@ -12,11 +12,10 @@ export const configEscaner = {
   fovOffsetMovilY: 0.1,
   alturaTramoVh: 85,
   alturaExtraVh: 100,
-  respuesta: 8,
-  respuestaMovil: 14,
-  velocidadMaxima: 0.8,
-  velocidadMaximaMovil: 0.6,
-  fraccionReposo: 0.5,
+  // Cada tarjeta reproduce su bloque de la animación y se detiene al terminar.
+  velocidadBloque: 1.2, // veces la velocidad original al avanzar
+  velocidadRetroceso: 3, // veces la velocidad original al regresar
+  duracionMaximaSalto: 2.5, // segundos como máximo al saltar varias tarjetas
 };
 
 // Textos en español e inglés; el sitio muestra uno u otro según html[data-lang].
