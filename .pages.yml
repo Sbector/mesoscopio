@@ -83,8 +83,9 @@ content:
         type: string
 
       - name: cta_url
-        label: URL CTA
+        label: Enlace de la campaña (déjalo vacío si aún no abre)
         type: string
+        required: false
 
       - name: footer_text_en
         label: Texto Footer (EN)
