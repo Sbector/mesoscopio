@@ -67,24 +67,25 @@ content:
         type: text
 
       - name: fundraising_goal_en
-        label: Objetivo de Recaudación (EN)
+        label: Texto de apoyo (EN)
         type: text
 
       - name: fundraising_goal_es
-        label: Objetivo de Recaudación (ES)
+        label: Texto de apoyo (ES)
         type: text
 
       - name: cta_text_en
-        label: Texto CTA (EN)
+        label: Texto del botón de donación (EN)
         type: string
 
       - name: cta_text_es
-        label: Texto CTA (ES)
+        label: Texto del botón de donación (ES)
         type: string
 
       - name: cta_url
-        label: URL CTA
+        label: Enlace de donación (PayPal o plataforma; vacío = botón Próximamente)
         type: string
+        required: false
 
       - name: footer_text_en
         label: Texto Footer (EN)

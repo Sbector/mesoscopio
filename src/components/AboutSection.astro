@@ -1,25 +1,82 @@
 ---
+interface Way { label: string; text: string; href?: string }
+
 interface Props {
   title_en: string
   title_es: string
-  content_en: string
-  content_es: string
+  paragraphs_en: string[]
+  paragraphs_es: string[]
+  ways_title_en?: string
+  ways_title_es?: string
+  ways_en?: Way[]
+  ways_es?: Way[]
+  contactEmail?: string
 }
 
-const { title_en, title_es, content_en, content_es } = Astro.props
+const {
+  title_en,
+  title_es,
+  paragraphs_en,
+  paragraphs_es,
+  ways_title_en = "Ways to take part",
+  ways_title_es = "Formas de participar",
+  ways_en = [],
+  ways_es = [],
+  contactEmail = "hola@sbector.com",
+} = Astro.props
 ---
 
 <section class="w-full py-16 px-4 sm:px-6 lg:px-8 bg-earth-50 dark:bg-earth-900">
-  <div class="max-w-4xl mx-auto">
+  <div class="max-w-4xl mx-auto space-y-12">
     <div class="space-y-4">
       <h2 class="text-3xl font-bold tracking-tight text-earth-900 dark:text-earth-50">
         <span data-i18n="en">{title_en}</span>
         <span data-i18n="es">{title_es}</span>
       </h2>
-      <p class="text-lg text-earth-700 dark:text-earth-300 leading-relaxed">
-        <span data-i18n="en">{content_en}</span>
-        <span data-i18n="es">{content_es}</span>
-      </p>
+      {paragraphs_en.map((text, i) => (
+        <p class="text-lg text-earth-700 dark:text-earth-300 leading-relaxed">
+          <span data-i18n="en">{text}</span>
+          <span data-i18n="es">{paragraphs_es[i] ?? text}</span>
+        </p>
+      ))}
     </div>
+
+    {ways_en.length > 0 && (
+      <div class="space-y-6">
+        <h3 class="text-2xl font-bold tracking-tight text-earth-900 dark:text-earth-50">
+          <span data-i18n="en">{ways_title_en}</span>
+          <span data-i18n="es">{ways_title_es}</span>
+        </h3>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {ways_en.map((way, i) => {
+            const es = ways_es[i] ?? way
+            const inner = (
+              <>
+                <p class="font-semibold text-earth-900 dark:text-earth-50 mb-1">
+                  <span data-i18n="en">{way.label}</span>
+                  <span data-i18n="es">{es.label}</span>
+                </p>
+                <p class="text-earth-600 dark:text-earth-300 text-sm leading-relaxed">
+                  <span data-i18n="en">{way.text}</span>
+                  <span data-i18n="es">{es.text}</span>
+                </p>
+              </>
+            )
+            return (
+              <li class="p-5 bg-earth-100 dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+                {way.href ? (
+                  <a href={way.href} class="block hover:text-clay-600 transition-colors">{inner}</a>
+                ) : inner}
+              </li>
+            )
+          })}
+        </ul>
+        <p class="text-earth-700 dark:text-earth-300">
+          <span data-i18n="en">To take part or receive news, write to </span>
+          <span data-i18n="es">Para participar o recibir noticias, escribe a </span>
+          <a href={`mailto:${contactEmail}`} class="text-clay-600 hover:text-clay-700 dark:text-clay-400 underline">{contactEmail}</a>.
+        </p>
+      </div>
+    )}
   </div>
 </section>
