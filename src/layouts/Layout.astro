@@ -27,6 +27,7 @@ const {
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
+		<slot name="head" />
 
 		<!-- Anti-FOUC: Apply light theme always -->
 		<script is:inline>

@@ -2,6 +2,7 @@
 import Layout from "@/layouts/Layout.astro";
 import { getCollection } from "astro:content";
 import ModelViewer from "@/components/ModelViewer.jsx";
+import { descripcionParaCompartir, imagenParaCompartir } from "@/lib/compartir";
 
 export async function getStaticPaths() {
     const modelos = await getCollection("modelos");
@@ -13,10 +14,40 @@ export async function getStaticPaths() {
 }
 
 const { item } = Astro.props;
-const { title, description, model } = item.data;
+const { title, description, model, autor, medidas, preview, share_image } = item.data;
+
+// Ficha para compartir en redes (Open Graph y Twitter/X card)
+const tituloCompartir = `${title} | Mesoscopio`;
+const descripcionCompartir = descripcionParaCompartir({ title, description, autor, medidas });
+const urlCanonica = new URL(`/modelos/${item.id}`, Astro.site ?? Astro.url).href;
+const imagenCompartir = new URL(imagenParaCompartir(item.id, share_image, preview), Astro.site ?? Astro.url).href;
+const textoImagen = `Modelo 3D de ${title}, escaneado con el Mesoscopio`;
+
+// Autor y medidas del CMS que la descripción todavía no menciona
+const datosExtra = [medidas, autor && `Autor: ${autor}`].filter(
+    (d): d is string => !!d && !(description ?? "").includes(d.replace(/^Autor: /, "")),
+);
 ---
 
-<Layout title={`${title} | Mesoscopio`}>
+<Layout title={tituloCompartir} description={descripcionCompartir} lang="es">
+    <Fragment slot="head">
+        <link rel="canonical" href={urlCanonica} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Mesoscopio" />
+        <meta property="og:locale" content="es_MX" />
+        <meta property="og:title" content={tituloCompartir} />
+        <meta property="og:description" content={descripcionCompartir} />
+        <meta property="og:url" content={urlCanonica} />
+        <meta property="og:image" content={imagenCompartir} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={textoImagen} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={tituloCompartir} />
+        <meta name="twitter:description" content={descripcionCompartir} />
+        <meta name="twitter:image" content={imagenCompartir} />
+        <meta name="twitter:image:alt" content={textoImagen} />
+    </Fragment>
     <main class="grow h-full relative">
 
         <!-- ── MOBILE: 3D viewer fullscreen + floating panel ── -->
@@ -56,6 +87,9 @@ const { title, description, model } = item.data;
                         {description && (
                             <p class="text-sm text-earth-700 leading-relaxed">{description}</p>
                         )}
+                        {datosExtra.map((d) => (
+                            <p class="text-sm text-earth-700 leading-relaxed">{d}</p>
+                        ))}
                     </div>
                 </div>
             </div>
@@ -71,6 +105,9 @@ const { title, description, model } = item.data;
                             {description}
                         </p>
                     )}
+                    {datosExtra.map((d) => (
+                        <p class="text-lg text-earth-600 dark:text-earth-300">{d}</p>
+                    ))}
                 </div>
 
                 {/* 3D Model Viewer */}
