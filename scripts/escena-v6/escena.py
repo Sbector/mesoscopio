@@ -152,6 +152,8 @@ for n in j["nodes"]:
     if n["name"].startswith("07_placa"):   # las letras grabadas (0.6 mm) no se ven a esta escala
         P[(P[:, 2] > 0) & (P[:, 2] < 0.9), 2] = 0
         P, T = rehacer_cara(*soldar(P, T))
+    if n["name"].startswith("M1_"):   # en el ensamble, el eje del motor atraviesa el plato y tocaría el objeto
+        P[:, 2] = np.minimum(P[:, 2], Z_PLATO - 2)
     if nodo == "Sinfin": P, T = sinfin(P, T)
     if nodo == "Pinon": PIN = np.array([*(P[:, :2].min(0) + P[:, :2].max(0)) / 2, 0]); P = P - PIN
     print(f'{n["name"]:28s} {nodo:8s} {len(T):6d}')
@@ -162,7 +164,8 @@ print("eje del piñón", PIN.round(2))
 SECCIONES = [("CAM_01_Objeto", 0, 4), ("CAM_02_Distancia", 4, 8.5), ("CAM_03_Luz", 8.5, 13), ("CAM_04_Giro", 13, 18.5),
              ("CAM_05_Brazo", 18.5, 25), ("CAM_06_Voltear", 25, 29.5), ("CAM_07_Modelo", 29.5, 33.5)]
 DUR = SECCIONES[-1][2]
-TH_MIN = 10.0                # mínimo de la v6 con el celular derecho y el lente a 140 mm
+D_CAPTURA = 180.0            # la más lejana de las cinco distancias: el objeto cabe entero en la foto
+TH_MIN = 8.0                 # mínimo de la v6 con el celular derecho y el lente a D_CAPTURA
 suave = lambda u: (lambda x: x * x * (3 - 2 * x))(min(1, max(0, u)))
 tramo = lambda t, a, b_: suave((t - a) / (b_ - a))
 mezcla = lambda a, b_, u: a + (b_ - a) * u
@@ -171,9 +174,8 @@ jc, bc = leer_glb(CALABAZA)
 nc = next(n for n in jc["nodes"] if "mesh" in n and "Captura1Feb2026" in jc["meshes"][n["mesh"]]["name"])
 pc = jc["meshes"][nc["mesh"]]["primitives"][0]; ac = jc["accessors"][pc["attributes"]["POSITION"]]
 cmin, cmax = np.array(ac["min"]) * 1000, np.array(ac["max"]) * 1000
-LARGO = float((cmax - cmin).max()); EJE_LARGO = "xyz"[int((cmax - cmin).argmax())]
 print("calabaza (mm)", (cmax - cmin).round(1))
-Z_OBJ = Z_PLATO + LARGO / 2  # la calabaza va de pie: su centro queda casi a la altura del pivote
+Z_OBJ = Z_PLATO + (cmax - cmin)[1] / 2  # acostada sobre el plato, como se escaneó (y es hacia arriba en su archivo)
 
 def pasos(t, a, b_, n):
     """Giro por pasos: avanza y se detiene n veces entre a y b. Devuelve (vueltas de 0 a 1, disparo)."""
@@ -181,25 +183,26 @@ def pasos(t, a, b_, n):
     return (k + suave(f / 0.55)) / n, max(0, 1 - abs(f - 0.78) / 0.14) if a < t < b_ else 0
 
 def estado(t):
-    s = dict(tt=0.0, th=35.0, d=180.0, psi=0.0, cae=0.0, alza=0.0, volteo=0.0, flash=0.15)
-    s["cae"] = 130 * (1 - tramo(t, 0.6, 2.6))
-    s["d"] = 180 - 20 * tramo(t, 5.0, 5.9) - 20 * tramo(t, 6.4, 7.3)
+    s = dict(tt=0.0, th=25.0, d=120.0, psi=0.0, cae=0.0, alza=0.0, volteo=0.0, flash=0.15)
+    s["cae"] = 150 * (1 - tramo(t, 0.6, 2.6))
+    s["d"] = 120 + sum(20 * tramo(t, a, a + 0.75) for a in (5.0, 6.0, 7.0))   # 120, 140, 160 y 180 mm
     s["flash"] = mezcla(0.15, 1.0, tramo(t, 9.3, 10.3))
     s["psi"] = 75 * tramo(t, 10.4, 12.7)
-    s["th"] = 35 + (TH_MIN - 35) * tramo(t, 13.0, 14.0)
+    s["th"] = 25 + (TH_MIN - 25) * tramo(t, 13.0, 14.0)
     g, f = pasos(t, 14.2, 18.4, 10); s["tt"] += 360 * g; dis = f
-    for k, (a, th) in enumerate(((18.6, 35), (20.7, 60), (22.8, 80))):
-        s["th"] += ([TH_MIN, 35, 60, 80][k + 1] - [TH_MIN, 35, 60, 80][k]) * tramo(t, a, a + 0.8)
+    alturas = [TH_MIN, 35, 60, 80]
+    for k, a in enumerate((18.6, 20.7, 22.8)):
+        s["th"] += (alturas[k + 1] - alturas[k]) * tramo(t, a, a + 0.8)
         g, f = pasos(t, a + 0.85, a + 2.05, 4); s["tt"] += 180 * g; dis = max(dis, f)
     s["th"] += 10 * tramo(t, 25.0, 25.7)
     dis = max(dis, max(0, 1 - abs(t - 26.1) / 0.18))
     s["th"] -= 55 * tramo(t, 26.5, 27.6)
-    s["alza"] = 30 * (tramo(t, 27.3, 28.0) - tramo(t, 28.7, 29.4))
-    s["volteo"] = 180 * tramo(t, 27.8, 28.9) + 180 * tramo(t, 29.7, 31.2)
+    s["alza"] = 40 * (tramo(t, 27.3, 28.0) - tramo(t, 28.7, 29.4))
+    s["volteo"] = 180 * tramo(t, 27.8, 28.9)   # rueda sobre su eje largo: queda a la vista la cara que tocaba el plato
     s["alza"] += 45 * tramo(t, 29.6, 31.0)   # el modelo 3D ya no se apoya en el plato
     if t > 14: s["flash"] = 0.7 + 0.7 * dis
     s["flash"] = mezcla(s["flash"], 0.35, tramo(t, 29.4, 30.4))
-    s["tt"] += 60 * tramo(t, 29.8, 33.5)
+    s["tt"] += 120 * tramo(t, 29.6, 33.5)
     return s
 
 def orbita(c, r, az, el):
@@ -208,13 +211,13 @@ def orbita(c, r, az, el):
 
 # El brazo está en -x, el celular en +y. Azimut 0 = desde +x.
 def vista(i, u):
-    if i == 0: c = (-20, 40, 140); return orbita(c, 680, 20 + 14 * u, 20), c, 30
-    if i == 1: c = (-20, 65, 135); return orbita(c, 640, 14 - 10 * u, 14), c, 30
-    if i == 2: c = (5, 70, 160); return orbita(c, 560, -52 + 16 * u, 4), c, 28
-    if i == 3: c = (-20, 50, 120); return orbita(c, 620, -34 + 20 * u, 24), c, 30
-    if i == 4: c = (-20, 50, 160); return orbita(c, 740, 2 - 10 * u, 12), c, 30
-    if i == 5: c = (-20, 40, 155); return orbita(c, 720, -16 - 22 * u, 22), c, 30
-    c = (0, 0, Z_OBJ + 35 * suave(u)); return orbita(c, mezcla(800, 480, suave(u)), -36 + 24 * u, 12), c, 28
+    if i == 0: c = (-20, 45, 125); return orbita(c, 720, -44 + 16 * u, 22), c, 30
+    if i == 1: c = (-20, 80, 130); return orbita(c, 660, -28 + 16 * u, 16), c, 30
+    if i == 2: c = (0, 85, 145); return orbita(c, 590, -50 + 14 * u, 6), c, 28
+    if i == 3: c = (-20, 70, 115); return orbita(c, 660, -34 + 20 * u, 24), c, 30
+    if i == 4: c = (-20, 60, 175); return orbita(c, 800, 2 - 10 * u, 12), c, 30
+    if i == 5: c = (-20, 50, 165); return orbita(c, 760, -16 - 22 * u, 22), c, 30
+    c = (0, 10 + 25 * suave(u), Z_OBJ + 45 * suave(u)); return orbita(c, mezcla(800, 620, suave(u)), -36 + 20 * u, 14), c, 28
 
 def camara(t):
     cruce = 1.1
@@ -311,8 +314,8 @@ mallas["Calabaza"] = nuevo("meshes", dict(name="Captura1Feb2026", primitives=[di
     attributes={k: copiar_accesor(v) for k, v in pc["attributes"].items()}, indices=copiar_accesor(pc["indices"]),
     material=nuevo("materials", mc), extensions=dict(KHR_draco_mesh_compression=dict(bufferView=copiar_vista(ext["bufferView"]), attributes=ext["attributes"])))]))
 
-de_pie = {"x": cuat("y", -90), "y": cuat("x", 90), "z": cuat("x", 180)}[EJE_LARGO]   # con el tallo arriba
-centro = giro({"x": "y", "y": "x", "z": "x"}[EJE_LARGO], {"x": -90, "y": 90, "z": 180}[EJE_LARGO]) @ ((cmin + cmax) / 2)
+acostada = cmul(cuat("z", 90), cuat("x", 90))   # y hacia arriba -> z hacia arriba, con el largo a lo ancho de la foto
+centro = giro("z", 90) @ giro("x", 90) @ ((cmin + cmax) / 2)
 Z_LUZ = max(P[:, 2].max() for P, _ in grupos["Modulo1"]["pelicula"]) + 1
 ARBOL = {   # nodo: (padre, propiedades)
     "Mesoscopio": (None, dict(rotation=cuat("x", -90), scale=[0.001] * 3)),
@@ -322,7 +325,7 @@ ARBOL = {   # nodo: (padre, propiedades)
     "Modulo1": ("CarroBrazo", dict(rotation=cuat("x", 90))),   # lente en el origen, +z hacia el objeto
     "Filtro": ("Modulo1", {}), "Pinon": ("Modulo1", dict(translation=PIN.tolist())),
     "LUZ_Anillo": ("Modulo1", dict(translation=[0, 0, float(Z_LUZ)], rotation=cuat("x", 180), extensions=dict(KHR_lights_punctual=dict(light=0)))),
-    "Calabaza": ("Objeto", dict(translation=(-centro).tolist(), rotation=de_pie, scale=[1000] * 3)),
+    "Calabaza": ("Objeto", dict(translation=(-centro).tolist(), rotation=acostada, scale=[1000] * 3)),
     "CAM_Web": (None, dict(camera=0)), "FOV_Web": (None, {}), "FLASH_Web": (None, {}),
 }
 idn = {k: nuevo("nodes", dict(name=k, **v[1], **({"mesh": mallas[k]} if k in mallas else {}))) for k, v in ARBOL.items()}
