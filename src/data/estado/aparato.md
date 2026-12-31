@@ -8,8 +8,8 @@ partes:
   - parte_es: Estructura
     parte_en: Structure
     estado: en_diseno
-    nota_es: Va en su sexta versión, con el teléfono derecho. Se corrige la base antes de imprimirla.
-    nota_en: Now in its sixth version, with the phone upright. The base is being corrected before printing.
+    nota_es: Va en su sexta versión, con el teléfono derecho. Falta imprimirla y armarla.
+    nota_en: Now in its sixth version, with the phone upright. It still has to be printed and assembled.
   - parte_es: Aplicación y electrónica
     parte_en: App and electronics
     estado: en_pruebas
