@@ -45,6 +45,6 @@ existe_es: La luz, y una aplicación para el teléfono que ya se comunica con la
 existe_en: The light, and a phone app that already communicates with the control board.
 falta_es: Terminar el diseño, imprimirlo, armarlo y hacer la primera captura completa.
 falta_en: Finishing the design, printing it, assembling it and making the first full capture.
-ia_es: En la versión 0.3, las ideas que guían el aparato y las decisiones son de Conti. El modelado 3D, los cálculos y las animaciones se hacen con inteligencia artificial (Claude).
-ia_en: In version 0.3, the ideas that guide the device and the decisions are Conti's. The 3D modeling, calculations and animations are made with artificial intelligence (Claude).
+ia_es: En la versión 0.3, las ideas que guían el aparato y las decisiones son de Conti. El modelado 3D, los cálculos, la programación y las animaciones se hacen con inteligencia artificial (Claude).
+ia_en: In version 0.3, the ideas that guide the device and the decisions are Conti's. The 3D modeling, calculations, programming and animations are made with artificial intelligence (Claude).
 ---
