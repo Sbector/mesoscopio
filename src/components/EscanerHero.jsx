@@ -2,16 +2,18 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
-import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
+import { aplicarPlano } from "./escaner/plano";
+import { aplicarRealista } from "./escaner/realista";
 import {
   configEscaner,
+  estiloPorOmision,
+  estilosEscaner,
   textosInterfaz,
   textosSecciones,
   textoSeccionPorDefecto,
 } from "../data/escaner";
 
 const GLB_ESTIMADO = 743884;
-const HDR_ESTIMADO = 68646;
 const REDUCIDO = "(prefers-reduced-motion: reduce)";
 
 function limitar(valor, min, max) {
@@ -39,6 +41,27 @@ function T({ t }) {
       <span data-i18n="en">{t.en}</span>
     </>
   );
+}
+
+// ?estilo=plano o ?estilo=realista permiten comparar los dos aspectos.
+function leerEstilo() {
+  const pedido = new URLSearchParams(window.location.search).get("estilo");
+  return Object.hasOwn(estilosEscaner, pedido ?? "") ? pedido : estiloPorOmision;
+}
+
+// El fondo va en CSS, detrás del lienzo transparente: papel con cuadrícula o degradado de estudio.
+function fondoEstilo(nombre) {
+  const { colorFondo, colorCentro } = estilosEscaner[nombre];
+  const halo = `radial-gradient(ellipse 75% 60% at var(--centro-escena), ${colorCentro}, ${colorFondo})`;
+  if (nombre !== "plano") return { backgroundImage: halo };
+  const lineas = (alfa) =>
+    ["90deg", "0deg"].map(
+      (giro) => `linear-gradient(${giro}, rgb(216 235 255 / ${alfa}) 1px, transparent 1px)`
+    );
+  return {
+    backgroundImage: [...lineas(0.1), ...lineas(0.05), halo].join(", "),
+    backgroundSize: "120px 120px, 120px 120px, 24px 24px, 24px 24px, 100% 100%",
+  };
 }
 
 function dosDigitos(n) {
@@ -83,6 +106,7 @@ export default function EscanerHero() {
   const rootRef = useRef(null);
   const stageRef = useRef(null);
   const canvasHostRef = useRef(null);
+  const cotasRef = useRef(null);
   const snapLayerRef = useRef(null);
   const progressRef = useRef(null);
   const debugCamRef = useRef(null);
@@ -94,6 +118,7 @@ export default function EscanerHero() {
   const [secciones, setSecciones] = useState([]);
   const [activa, setActiva] = useState(0);
   const [debug, setDebug] = useState(false);
+  const [estilo, setEstilo] = useState(estiloPorOmision);
 
   const alturaSeccion = useMemo(() => {
     const total = secciones.length || 7;
@@ -108,6 +133,8 @@ export default function EscanerHero() {
 
     const esDebug = new URLSearchParams(window.location.search).get("debug") === "1";
     setDebug(esDebug);
+    const nombreEstilo = leerEstilo();
+    setEstilo(nombreEstilo);
 
     const mediaReducida = window.matchMedia(REDUCIDO);
     let movimientoReducido = mediaReducida.matches;
@@ -139,17 +166,16 @@ export default function EscanerHero() {
     let luzAnillo = null;
     let helperLuz = null;
     let ejesObjetivo = null;
-    let entornoRT = null;
+    let aspecto = null;
 
     const scroller = buscarContenedorScroll(root);
     const objetivoScroll = scroller || window;
 
     let glbPct = 0;
-    let hdrPct = 0;
     let ultimoPct = -1;
 
     const reportarCarga = () => {
-      const pct = glbPct * 0.97 + hdrPct * 0.03;
+      const pct = glbPct;
       if (pct - ultimoPct < 0.01 && pct < 1) return;
       ultimoPct = pct;
       if (vivo) setCarga(limitar(pct, 0, 1));
@@ -296,9 +322,9 @@ export default function EscanerHero() {
       const tiempo = Math.min(limitar(p, 0, 1), 0.999) * clip.duration;
       mixer.setTime(tiempo);
 
+      const flash = nodoFlash ? nodoFlash.scale.x : 1;
       if (luzAnillo) {
-        const flash = nodoFlash ? nodoFlash.scale.x : 1;
-        luzAnillo.intensity = configEscaner.intensidadLuz * flash;
+        luzAnillo.intensity = estilosEscaner[nombreEstilo].intensidadLuz * flash;
         luzAnillo.decay = configEscaner.decayLuz;
       }
 
@@ -307,6 +333,7 @@ export default function EscanerHero() {
 
       scene.updateMatrixWorld(true);
       if (helperLuz) helperLuz.update();
+      aspecto?.actualizar({ camera, w, h, flash });
       renderer.render(scene, camera);
       if (debugPRef.current) debugPRef.current.textContent = p.toFixed(4);
     };
@@ -463,24 +490,9 @@ export default function EscanerHero() {
         );
       });
 
-      const cargarHdr = new Promise((resolve, reject) => {
-        new HDRLoader().load(
-          configEscaner.hdr,
-          resolve,
-          (e) => {
-            hdrPct = e.total
-              ? limitar(e.loaded / e.total, 0, 1)
-              : limitar(e.loaded / HDR_ESTIMADO, 0, 0.99);
-            reportarCarga();
-          },
-          reject
-        );
-      });
-
-      Promise.all([cargarSecciones, cargarGlb, cargarHdr])
-        .then(([datosSecciones, gltf, hdrTex]) => {
+      Promise.all([cargarSecciones, cargarGlb])
+        .then(([datosSecciones, gltf]) => {
           if (!vivo) {
-            hdrTex?.dispose();
             liberarObjeto(gltf?.scene);
             return;
           }
@@ -490,12 +502,13 @@ export default function EscanerHero() {
 
           renderer = new THREE.WebGLRenderer({
             antialias: true,
+            alpha: true,
             powerPreference: "high-performance",
           });
           renderer.outputColorSpace = THREE.SRGBColorSpace;
           renderer.toneMapping = THREE.ACESFilmicToneMapping;
           renderer.toneMappingExposure = 1;
-          renderer.setClearColor(new THREE.Color(configEscaner.colorFondo), 1);
+          renderer.setClearColor(0x000000, 0);
           renderer.domElement.style.position = "absolute";
           renderer.domElement.style.inset = "0";
           renderer.domElement.style.width = "100%";
@@ -504,18 +517,6 @@ export default function EscanerHero() {
           host.appendChild(renderer.domElement);
 
           scene = new THREE.Scene();
-          scene.background = new THREE.Color(configEscaner.colorFondo);
-          if ("environmentIntensity" in scene) {
-            scene.environmentIntensity = configEscaner.intensidadEntorno;
-          }
-
-          const pmrem = new THREE.PMREMGenerator(renderer);
-          pmrem.compileEquirectangularShader();
-          entornoRT = pmrem.fromEquirectangular(hdrTex);
-          scene.environment = entornoRT.texture;
-          hdrTex.dispose();
-          pmrem.dispose();
-
           raizGltf = gltf.scene;
           scene.add(raizGltf);
 
@@ -544,7 +545,7 @@ export default function EscanerHero() {
               obj.intensity = 0;
               return;
             }
-            obj.intensity = configEscaner.intensidadLuz;
+            obj.intensity = estilosEscaner[nombreEstilo].intensidadLuz;
             obj.decay = configEscaner.decayLuz;
             obj.color.setRGB(...configEscaner.colorLuz);
             obj.castShadow = false;
@@ -553,6 +554,16 @@ export default function EscanerHero() {
               if (obj.target.parent !== obj) obj.add(obj.target);
             }
           });
+
+          aspecto =
+            nombreEstilo === "realista"
+              ? aplicarRealista({ renderer, scene, raiz: raizGltf, config: estilosEscaner.realista })
+              : aplicarPlano({
+                  scene,
+                  raiz: raizGltf,
+                  anfitrion: cotasRef.current,
+                  config: estilosEscaner.plano,
+                });
 
           if (gltf.animations?.length) {
             if (gltf.animations.length === 1) {
@@ -670,8 +681,8 @@ export default function EscanerHero() {
         ejesObjetivo.material?.dispose();
       }
       if (mixer && raizGltf) mixer.uncacheRoot(raizGltf);
+      aspecto?.liberar();
       liberarObjeto(raizGltf);
-      if (entornoRT) entornoRT.dispose();
       if (scene) {
         scene.environment = null;
         scene.clear();
@@ -692,8 +703,11 @@ export default function EscanerHero() {
       id="escaner"
       ref={rootRef}
       aria-label="Recorrido del escáner 3D"
-      className="relative w-full bg-earth-900 text-earth-50"
-      style={{ height: status === "error" ? "auto" : alturaSeccion }}
+      className="relative w-full bg-(--fondo-escaner) text-earth-50"
+      style={{
+        height: status === "error" ? "auto" : alturaSeccion,
+        "--fondo-escaner": estilosEscaner[estilo].colorFondo,
+      }}
     >
       <div
         ref={snapLayerRef}
@@ -702,13 +716,19 @@ export default function EscanerHero() {
       />
       <div
         ref={stageRef}
-        className="sticky top-0 w-full overflow-hidden bg-earth-900"
+        className="sticky top-0 w-full overflow-hidden bg-(--fondo-escaner) [--centro-escena:50%_38%] lg:[--centro-escena:68%_45%]"
         style={{ height: "100dvh" }}
       >
+        <div className="absolute inset-0 z-0" style={fondoEstilo(estilo)} aria-hidden="true" />
         <div ref={canvasHostRef} className="absolute inset-0 z-0" aria-hidden="true" />
+        <div
+          ref={cotasRef}
+          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+          aria-hidden="true"
+        />
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[58%] bg-gradient-to-t from-earth-900 via-earth-900/75 to-transparent lg:hidden" />
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-[1] hidden w-[48%] bg-gradient-to-r from-earth-900 via-earth-900/60 to-transparent lg:block" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[58%] bg-gradient-to-t from-(--fondo-escaner) via-(--fondo-escaner)/75 to-transparent lg:hidden" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-[1] hidden w-[48%] bg-gradient-to-r from-(--fondo-escaner) via-(--fondo-escaner)/60 to-transparent lg:block" />
 
         <div className="pointer-events-none absolute inset-0 z-10">
           {secciones.map((seccion, i) => {
@@ -731,7 +751,7 @@ export default function EscanerHero() {
                   <h2 className="mb-3 text-3xl font-bold text-white sm:text-4xl lg:text-5xl">
                     <T t={texto.titulo} />
                   </h2>
-                  <p className="text-base leading-relaxed text-earth-300 sm:text-lg">
+                  <p className="text-base leading-relaxed text-earth-200 sm:text-lg">
                     <T t={texto.texto} />
                   </p>
                 </div>
@@ -740,7 +760,7 @@ export default function EscanerHero() {
           })}
         </div>
 
-        <div className="absolute right-4 top-4 z-20 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.2em] text-earth-300/80 lg:right-8 lg:top-8">
+        <div className="absolute right-4 top-4 z-20 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.2em] text-earth-200/80 lg:right-8 lg:top-8">
           <span className="tabular-nums">
             {dosDigitos(total ? activa + 1 : 0)} / {dosDigitos(total || 7)}
           </span>
@@ -785,7 +805,7 @@ export default function EscanerHero() {
         </div>
 
         <div
-          className={`absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 bg-earth-900 transition-opacity duration-500 ${
+          className={`absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 bg-(--fondo-escaner) transition-opacity duration-500 ${
             status === "ready" ? "pointer-events-none opacity-0" : "opacity-100"
           }`}
           aria-hidden={status === "ready"}
@@ -793,7 +813,7 @@ export default function EscanerHero() {
         >
           {status === "error" ? (
             <div className="flex max-w-xs flex-col items-center gap-4 px-6 text-center">
-              <p className="text-sm text-earth-300"><T t={textosInterfaz.error} /></p>
+              <p className="text-sm text-earth-200"><T t={textosInterfaz.error} /></p>
               <a
                 href="/modelos"
                 className="rounded-full border border-white/20 px-4 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-earth-50 transition-colors hover:bg-white/10"

@@ -1,13 +1,9 @@
 export const configEscaner = {
   glb: "/escaner/escaner_web.glb",
-  hdr: "/escaner/estudio_tenue.hdr",
   secciones: "/escaner/secciones.json",
   draco: "/draco/",
-  colorFondo: "#111827",
   colorLuz: [1, 0.92, 0.82],
-  intensidadLuz: 1.2,
   decayLuz: 2,
-  intensidadEntorno: 1.0,
   fovOffsetEscritorio: 0.18,
   fovOffsetMovilY: 0.1,
   alturaTramoVh: 85,
@@ -16,6 +12,37 @@ export const configEscaner = {
   velocidadBloque: 1.2, // veces la velocidad original al avanzar
   velocidadRetroceso: 3, // veces la velocidad original al regresar
   duracionMaximaSalto: 2.5, // segundos como máximo al saltar varias tarjetas
+};
+
+// Aspecto de la escena. Se puede ver cualquiera de los dos con ?estilo=plano o ?estilo=realista.
+export type NombreEstilo = "plano" | "realista";
+export const estiloPorOmision: NombreEstilo = "plano";
+
+export const estilosEscaner = {
+  // Dibujo técnico: líneas claras sobre papel azul; el objeto escaneado conserva su color.
+  plano: {
+    colorFondo: "#0b2f63",
+    colorCentro: "#154a8f",
+    colorLinea: "#d8ebff",
+    rellenoSombra: "#0b3066",
+    rellenoOscuro: "#103a76",
+    rellenoClaro: "#2f6db8",
+    colorBrillo: "#ffe6b0", // tiras LED y difusor encendidos
+    colorOcultas: "#4378bb", // aristas tapadas por otra pieza
+    anguloArista: 30, // grados entre caras para dibujar una arista
+    luzObjeto: 2.4,
+    intensidadLuz: 0.7,
+  },
+  // Materiales del modelo con luz de estudio y sombras.
+  realista: {
+    colorFondo: "#1b222d",
+    colorCentro: "#5b6675",
+    negroMinimo: 0.03,
+    intensidadEntorno: 0.8,
+    luzPrincipal: 1.9,
+    luzContra: 2,
+    intensidadLuz: 1.2,
+  },
 };
 
 // Textos en español e inglés; el sitio muestra uno u otro según html[data-lang].
