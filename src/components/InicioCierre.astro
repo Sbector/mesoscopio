@@ -13,9 +13,9 @@ import { botones, cierre } from "@/data/inicio";
       <span data-i18n="es">{cierre.texto.es}</span>
       <span data-i18n="en">{cierre.texto.en}</span>
     </p>
-    <div class="mt-7 flex flex-wrap gap-3">
-      <EnlaceIdioma {...botones.participar} class="btn-inicio" />
-      <EnlaceIdioma {...botones.coleccion} class="btn-secondary" />
+    <div class="mt-7 flex flex-wrap gap-2 sm:gap-3">
+      <EnlaceIdioma {...botones.participar} class="btn-inicio max-sm:px-4" />
+      <EnlaceIdioma {...botones.coleccion} class="btn-secondary max-sm:px-4" />
     </div>
   </div>
 </section>

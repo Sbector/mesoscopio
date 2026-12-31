@@ -8,7 +8,7 @@ const objetos = objetosApertura.filter((o) => fichas.has(o.id));
 ---
 
 <!-- El fondo es blanco puro para que las imágenes de los objetos no muestren su recuadro. -->
-<section class="snap-start snap-always min-h-full flex flex-col justify-center bg-white px-5 py-8 sm:px-6 lg:px-8">
+<section class="snap-start snap-always min-h-full flex flex-col justify-center bg-white px-5 py-6 sm:px-6 sm:py-8 lg:px-8">
   <div class="mx-auto grid w-full max-w-6xl items-center gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14">
     <div>
       <h1 class="text-balance">
@@ -19,9 +19,9 @@ const objetos = objetosApertura.filter((o) => fichas.has(o.id));
         <span data-i18n="es">{apertura.texto.es}</span>
         <span data-i18n="en">{apertura.texto.en}</span>
       </p>
-      <div class="mt-7 flex flex-wrap gap-3">
-        <EnlaceIdioma {...botones.coleccion} class="btn-inicio" />
-        <EnlaceIdioma {...botones.participar} class="btn-secondary" />
+      <div class="mt-7 flex flex-wrap gap-2 sm:gap-3">
+        <EnlaceIdioma {...botones.coleccion} class="btn-inicio max-sm:px-4" />
+        <EnlaceIdioma {...botones.participar} class="btn-secondary max-sm:px-4" />
       </div>
     </div>
 
