@@ -31,7 +31,7 @@ export const estilosEscaner = {
     colorOcultas: "#4378bb", // aristas tapadas por otra pieza
     anguloArista: 30, // grados entre caras para dibujar una arista
     luzObjeto: 2.4,
-    intensidadLuz: 0.22,
+    intensidadLuz: 0.4,
   },
   // Materiales del modelo con luz de estudio y sombras.
   realista: {
@@ -41,7 +41,7 @@ export const estilosEscaner = {
     intensidadEntorno: 0.8,
     luzPrincipal: 1.9,
     luzContra: 2,
-    intensidadLuz: 0.5,
+    intensidadLuz: 0.8,
   },
 };
 
@@ -69,8 +69,8 @@ export const textosSecciones = {
   CAM_02_Distancia: {
     titulo: { es: "Ajusta la distancia", en: "Set the distance" },
     texto: {
-      es: "El teléfono se acerca o se aleja en cinco posiciones, según el tamaño del objeto.",
-      en: "The phone moves closer or farther in five positions, depending on the size of the object.",
+      es: "El teléfono se acerca o se aleja en cinco posiciones, hasta que el objeto cabe entero en la fotografía.",
+      en: "The phone moves closer or farther in five positions until the whole object fits in the photograph.",
     },
   },
   CAM_03_Luz: {
