@@ -5,19 +5,19 @@ media:
     input: public/models
     output: /models
 
-  # Fotos de los avances: el sitio las aligera al publicarse.
+  # Fotos del aparato: el sitio las aligera al publicarse.
   - name: avances_fotos
-    label: Fotos de avances
+    label: Fotos del aparato
     input: src/assets/avances
     output: /src/assets/avances
     extensions: [jpg, jpeg, png, webp]
     rename: safe
 
   - name: avances_archivos
-    label: Videos y documentos de avances
+    label: Videos del aparato
     input: public/avances
     output: /avances
-    extensions: [mp4, pdf]
+    extensions: [mp4]
     rename: safe
 
 content:
@@ -75,19 +75,11 @@ content:
         type: string
         hidden: true
 
-  - name: avances
-    label: Avances del aparato
-    type: collection
-    path: src/data/avances
+  - name: aparato
+    label: Página del aparato
+    type: file
+    path: src/data/aparato/aparato.md
     format: yaml-frontmatter
-    filename: "{year}-{month}-{day}-{primary}.md"
-    view:
-      fields: [titulo_es, fecha]
-      primary: titulo_es
-      sort: [fecha, titulo_es]
-      default:
-        sort: fecha
-        order: desc
 
     fields:
       - name: titulo_es
@@ -100,146 +92,152 @@ content:
         description: Si queda vacío, la versión en inglés muestra el español.
         type: string
 
-      - name: fecha
-        label: Fecha
-        type: date
-        required: true
-
-      - name: orden
-        label: Orden en el mismo día (opcional)
-        description: Si hay varios avances con la misma fecha, el número menor va primero.
-        type: number
-
-      - name: texto_es
-        label: Texto (ES)
-        description: Una línea vacía separa párrafos.
+      - name: intro_es
+        label: Presentación (ES)
         type: text
         required: true
 
-      - name: texto_en
-        label: Texto (EN)
+      - name: intro_en
+        label: Presentación (EN)
         type: text
 
-      - name: imagenes
-        label: Imágenes
+      - name: foto
+        label: Foto principal (jpg, png o webp)
+        description: El repositorio es público. Quita la ubicación de la foto antes de subirla.
+        type: image
+        options:
+          media: avances_fotos
+
+      - name: foto_pie_es
+        label: Pie de foto (ES)
+        type: text
+
+      - name: foto_pie_en
+        label: Pie de foto (EN)
+        type: text
+
+      - name: etapas_titulo_es
+        label: Título de las versiones (ES)
+        type: string
+
+      - name: etapas_titulo_en
+        label: Título de las versiones (EN)
+        type: string
+
+      - name: etapas
+        label: Versiones del aparato
+        description: Una frase por versión. La foto es opcional; sin ella la página no deja hueco.
         type: object
         list: true
         fields:
-          - name: imagen
-            label: Imagen (jpg, png o webp)
-            description: El repositorio es público. Quita la ubicación de la foto antes de subirla.
+          - name: version
+            label: Número (por ejemplo, 0.1)
+            type: string
+            required: true
+
+          - name: texto_es
+            label: Frase (ES)
+            type: text
+            required: true
+
+          - name: texto_en
+            label: Frase (EN)
+            type: text
+
+          - name: foto
+            label: Foto (jpg, png o webp)
             type: image
             options:
               media: avances_fotos
 
-          - name: pie_es
+          - name: foto_pie_es
             label: Pie de foto (ES)
-            description: Qué se ve, la fecha y si es foto real, simulación o animación.
             type: text
 
-          - name: pie_en
+          - name: foto_pie_en
             label: Pie de foto (EN)
             type: text
 
-      - name: videos
-        label: Videos
+      - name: ideas_titulo_es
+        label: Título de las ideas (ES)
+        type: string
+        required: true
+
+      - name: ideas_titulo_en
+        label: Título de las ideas (EN)
+        type: string
+
+      - name: ideas
+        label: Ideas que cambiaron el aparato
+        description: Una frase por idea.
         type: object
         list: true
         fields:
-          - name: video
-            label: Video (mp4)
-            type: file
-            options:
-              media: avances_archivos
-              extensions: [mp4]
-              maxsize: 20MB
-
-          - name: portada
-            label: Portada (imagen antes de reproducir)
-            type: image
-            options:
-              media: avances_fotos
-
-          - name: pie_es
-            label: Pie de video (ES)
-            type: text
-
-          - name: pie_en
-            label: Pie de video (EN)
-            type: text
-
-      - name: documentos
-        label: Documentos para descargar
-        type: object
-        list: true
-        fields:
-          - name: archivo
-            label: Documento (pdf)
-            type: file
-            options:
-              media: avances_archivos
-              extensions: [pdf]
-              maxsize: 20MB
-
-          - name: nombre_es
-            label: Nombre (ES)
-            type: string
-
-          - name: nombre_en
-            label: Nombre (EN)
-            type: string
-
-          - name: nota_es
-            label: Nota (ES)
-            type: text
-
-          - name: nota_en
-            label: Nota (EN)
-            type: text
-
-  - name: estado
-    label: Estado del aparato
-    type: file
-    path: src/data/estado/aparato.md
-    format: yaml-frontmatter
-
-    fields:
-      - name: partes
-        label: Partes
-        type: object
-        list: true
-        fields:
-          - name: parte_es
-            label: Parte (ES)
+          - name: titulo_es
+            label: Título (ES)
             type: string
             required: true
 
-          - name: parte_en
-            label: Parte (EN)
+          - name: titulo_en
+            label: Título (EN)
             type: string
 
-          - name: estado
-            label: Estado
-            type: select
+          - name: texto_es
+            label: Frase (ES)
+            type: text
             required: true
-            options:
-              values:
-                - value: probado
-                  label: Probado
-                - value: en_pruebas
-                  label: En pruebas
-                - value: en_diseno
-                  label: En diseño
-                - value: pendiente
-                  label: Pendiente
 
-          - name: nota_es
-            label: Nota (ES)
+          - name: texto_en
+            label: Frase (EN)
             type: text
 
-          - name: nota_en
-            label: Nota (EN)
-            type: text
+      - name: video
+        label: Video (mp4, sin sonido)
+        type: file
+        options:
+          media: avances_archivos
+          extensions: [mp4]
+          maxsize: 20MB
+
+      - name: portada
+        label: Portada del video
+        type: image
+        options:
+          media: avances_fotos
+
+      - name: video_pie_es
+        label: Pie de video (ES)
+        type: text
+
+      - name: video_pie_en
+        label: Pie de video (EN)
+        type: text
+
+      - name: existe_es
+        label: Ya existe (ES)
+        type: text
+        required: true
+
+      - name: existe_en
+        label: Ya existe (EN)
+        type: text
+
+      - name: falta_es
+        label: Falta (ES)
+        type: text
+        required: true
+
+      - name: falta_en
+        label: Falta (EN)
+        type: text
+
+      - name: ia_es
+        label: Nota sobre la IA (ES)
+        type: text
+
+      - name: ia_en
+        label: Nota sobre la IA (EN)
+        type: text
 
   - name: landing
     label: Landing Page

@@ -4,6 +4,7 @@ import AboutSection from "@/components/AboutSection.astro";
 import FundraisingSection from "@/components/FundraisingSection.astro";
 import FichaCompartir from "@/components/FichaCompartir.astro";
 import { getCollection } from "astro:content";
+import { asuntos, correo } from "@/data/inicio";
 
 // Get landing content
 const landingDocs = await getCollection("landing");
@@ -29,28 +30,24 @@ const descripcion =
       title_en="About the project"
       title_es="Sobre el proyecto"
       paragraphs_en={[
-        "Mesoscopio is a virtual museum of objects that people consider valuable. In a traditional museum, the institution behind it decides what is worth preserving. Here, the public decides.",
-        "It shares its name with the device that makes it possible: a tabletop scanner that works with a mobile phone. It is designed to photograph an object from every side automatically, and those photographs are then used to create its 3D model. The device is still in development, and the aim is for schools, institutions and enthusiasts to be able to build their own and open a scanning center.",
-        "The collection will grow through open scanning campaigns and through those centers. Anyone may present an object they wish to preserve, within the technical scope of the device, and every digitized object will be freely accessible.",
+        "In a traditional museum, an institution decides what is worth preserving. Here, the public decides: Mesoscopio is a virtual museum of objects that people consider valuable.",
+        "It shares its name with the device that makes it possible, a tabletop scanner that works with a phone. The aim is for schools, workshops and enthusiasts to build their own and open a scanning center. Every digitized object will be freely accessible.",
       ]}
       paragraphs_es={[
-        "Mesoscopio es un museo virtual de objetos que las personas consideran valiosos. En un museo tradicional, la institución que lo sostiene decide qué vale la pena conservar. Aquí lo decide el público.",
-        "Comparte su nombre con el aparato que lo hace posible: un escáner de mesa que funciona con un teléfono móvil. Está diseñado para fotografiar un objeto por todos sus lados de forma automática, y con esas fotografías se genera después su modelo 3D. El aparato sigue en desarrollo, y la meta es que escuelas, instituciones y entusiastas puedan construir el suyo y abrir un centro de escaneo.",
-        "La colección crecerá con campañas de escaneo abiertas y con esos centros. Cualquier persona podrá presentar un objeto que desee preservar, dentro de los alcances técnicos del aparato, y cada objeto digitalizado será de libre consulta.",
+        "En un museo tradicional, una institución decide qué vale la pena conservar. Aquí lo decide el público: Mesoscopio es un museo virtual de objetos que las personas consideran valiosos.",
+        "Comparte su nombre con el aparato que lo hace posible, un escáner de mesa que funciona con un teléfono. La meta es que escuelas, talleres y entusiastas construyan el suyo y abran un centro de escaneo. Cada objeto digitalizado será de libre consulta.",
       ]}
       ways_title_en="Ways to take part"
       ways_title_es="Formas de participar"
       ways_en={[
-        { label: "Share an object", text: "Once the scanning campaigns begin, you will be able to propose pieces you consider worth recording." },
-        { label: "Open a scanning center", text: "Schools, institutions and 3D enthusiasts will be able to host a Mesoscopio and become a collection point for their community." },
-        { label: "Support the project", text: "Contributions make it possible to build the current version of the device and extend its reach.", href: "#recaudacion" },
-        { label: "Stay informed", text: "See how the device is progressing on the way to the first campaigns.", href: "/avances" },
+        { label: "Share an object", text: "Tell us which one you would preserve and why. It may be part of the first scanning campaigns.", href: correo.enlace(asuntos.objeto.en) },
+        { label: "Open a scanning center", text: "If you run a school, a workshop or a cultural space, write to us to host a mesoscopio when it is ready.", href: correo.enlace(asuntos.centro.en) },
+        { label: "Meet the device", text: "See the ideas that shaped it and what is still missing.", href: "/avances" },
       ]}
       ways_es={[
-        { label: "Comparte un objeto", text: "Cuando comiencen las campañas de escaneo, podrás proponer piezas que consideres dignas de registro." },
-        { label: "Abre un centro de escaneo", text: "Escuelas, instituciones y entusiastas del 3D podrán albergar un mesoscopio y convertirse en punto de acopio para su comunidad." },
-        { label: "Apoya el proyecto", text: "Las aportaciones permiten construir la versión actual del aparato y ampliar su alcance.", href: "#recaudacion" },
-        { label: "Mantente al tanto", text: "Consulta cómo avanza el aparato en camino a las primeras campañas.", href: "/avances" },
+        { label: "Comparte un objeto", text: "Cuéntanos cuál conservarías y por qué. Podría ser parte de las primeras campañas de escaneo.", href: correo.enlace(asuntos.objeto.es) },
+        { label: "Abre un centro de escaneo", text: "Si tienes una escuela, un taller o un espacio cultural, escríbenos para albergar un mesoscopio cuando esté listo.", href: correo.enlace(asuntos.centro.es) },
+        { label: "Conoce el aparato", text: "Mira las ideas que le dieron forma y lo que falta.", href: "/avances" },
       ]}
     />
 

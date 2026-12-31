@@ -62,50 +62,50 @@ export const textosSecciones = {
   CAM_01_Objeto: {
     titulo: { es: "Coloca el objeto", en: "Place the object" },
     texto: {
-      es: "El objeto se coloca al centro de un plato giratorio.",
-      en: "The object is placed at the center of a turntable.",
+      es: "Va al centro de un plato giratorio.",
+      en: "It goes at the center of a turntable.",
     },
   },
   CAM_02_Distancia: {
     titulo: { es: "Ajusta la distancia", en: "Set the distance" },
     texto: {
-      es: "El teléfono se acerca o se aleja en cinco posiciones, hasta que el objeto cabe entero en la fotografía.",
-      en: "The phone moves closer or farther in five positions until the whole object fits in the photograph.",
+      es: "El teléfono se acerca o se aleja hasta que el objeto cabe entero en la fotografía.",
+      en: "The phone moves closer or farther until the whole object fits in the photograph.",
     },
   },
   CAM_03_Luz: {
     titulo: { es: "Luz sin reflejos", en: "Light without glare" },
     texto: {
-      es: "Un aro de luz rodea la cámara y pasa por un filtro polarizador. Un segundo filtro, frente al lente, se gira a mano para eliminar los brillos y conservar el color real de la superficie.",
-      en: "A ring of light surrounds the camera and passes through a polarizing filter. A second filter, in front of the lens, is turned by hand to remove glare and keep the true color of the surface.",
+      es: "Un aro de luz y dos filtros quitan los brillos, para conservar el color real de la superficie.",
+      en: "A ring of light and two filters remove glare to keep the true color of the surface.",
     },
   },
   CAM_04_Giro: {
     titulo: { es: "El plato gira", en: "The turntable turns" },
     texto: {
-      es: "Un motor gira el plato por pasos y, en cada pausa, el teléfono toma una fotografía hasta completar una vuelta.",
-      en: "A motor turns the plate in steps, and the phone takes a photograph at each pause until it completes a full turn.",
+      es: "En cada pausa, el teléfono toma una fotografía, hasta completar una vuelta.",
+      en: "At each pause the phone takes a photograph, until it completes a full turn.",
     },
   },
   CAM_05_Brazo: {
     titulo: { es: "El brazo cambia de ángulo", en: "The arm changes angle" },
     texto: {
-      es: "Al terminar cada vuelta, otro motor sube el brazo en arco alrededor del objeto y el plato vuelve a girar, para fotografiarlo desde distintas alturas.",
-      en: "After each turn, another motor raises the arm in an arc around the object and the plate turns again, photographing it from different heights.",
+      es: "Después de cada vuelta, el brazo sube y fotografía el objeto desde otra altura.",
+      en: "After each turn, the arm rises and photographs the object from another height.",
     },
   },
   CAM_06_Voltear: {
     titulo: { es: "Todas sus caras", en: "Every side" },
     texto: {
-      es: "Una vista desde arriba completa la parte superior. Después, el objeto se voltea a mano y la captura se repite para registrar también su base.",
-      en: "A view from above completes the top. The object is then turned over by hand and the capture is repeated to record its base as well.",
+      es: "El objeto se voltea a mano y la captura se repite, para registrar también su base.",
+      en: "The object is turned over by hand and the capture is repeated to record its base as well.",
     },
   },
   CAM_07_Modelo: {
     titulo: { es: "Del objeto al modelo 3D", en: "From object to 3D model" },
     texto: {
-      es: "Las fotografías se procesan con fotogrametría: un programa encuentra puntos en común entre ellas y reconstruye la forma y el color del objeto en un modelo tridimensional.",
-      en: "The photographs are processed with photogrammetry: software finds points shared between them and rebuilds the object's shape and color as a three-dimensional model.",
+      es: "Un programa une las fotografías y reconstruye la forma y el color del objeto.",
+      en: "Software combines the photographs and rebuilds the object's shape and color.",
     },
   },
 };

@@ -8,7 +8,7 @@ En línea: <https://mesosc.sbector.com>
 
 - **Inicio**: presenta el museo, explica al desplazarse cómo funciona el escáner (escena 3D) y cierra con la invitación a participar. Textos en `src/data/inicio.ts` y `src/data/escaner.ts`.
 - **Colección** (`/modelos`): galería de objetos escaneados; cada uno tiene su ficha y un visor 3D.
-- **Avances** (`/avances`): estado del aparato por partes y novedades con fecha, fotos, videos y documentos. Se editan en Pages CMS (Avances del aparato y Estado del aparato).
+- **El aparato** (`/avances`): sus versiones, las ideas de la versión 0.3, qué existe y qué falta. Se edita en Pages CMS (Página del aparato).
 - **Acerca de** (`/about`): el proyecto, formas de participar y apoyo.
 
 ## Tecnología
@@ -23,13 +23,13 @@ En línea: <https://mesosc.sbector.com>
 ```text
 public/
   models/        Modelos GLB de los objetos (los sube Pages CMS)
-  avances/       Videos y PDF de los avances (los sube Pages CMS)
+  avances/       Video del aparato (se sube desde Pages CMS)
   previews/      Videos WebM de vista previa (los genera la acción de GitHub)
   escaner/       Escena GLB del escáner para el inicio
   draco/         Decodificador Draco para modelos comprimidos
 src/
-  assets/avances/ Fotos de los avances; Astro las aligera al publicar
-  data/avances/  Un .md por avance; data/estado/ tiene el resumen por partes
+  assets/avances/ Fotos del aparato; Astro las aligera al publicar
+  data/aparato/  Textos de la página del aparato
   data/modelos/  Una ficha .md por objeto (título, descripción, modelo)
   data/landing/  Textos de las páginas
   components/    Componentes Astro y React (visores, secciones)
@@ -38,7 +38,7 @@ src/
   web_export/    Escena anterior del escáner tal como salió de Blender
 scripts/
   render-preview.js     Genera los videos de vista previa
-  escena-v6/            Genera la escena del inicio con el mesoscopio simplificado v6 (ver su README)
+  escena-v6/            Genera la escena del inicio con la versión 0.3 del aparato, revisión 0.3.6 (ver su README)
   escena-v2/            Escena anterior, con el mesoscopio v2
   optimizar-escaner.sh  Aligeraba la escena anterior; no usar con las escenas v2 y v6
 ```
@@ -57,7 +57,7 @@ pnpm preview    # sirve dist/ para revisarlo antes de publicar
 Otros comandos:
 
 ```sh
-pnpm escena:v6 ensamble.glb   # regenera public/escaner/ con el mesoscopio v6 (requiere Python; ver scripts/escena-v6)
+pnpm escena:v6 ensamble.glb   # regenera public/escaner/ con la revisión 0.3.6 (requiere Python; ver scripts/escena-v6)
 pnpm render:preview      # genera videos de vista previa (requiere pnpm preview corriendo y ffmpeg)
 ```
 
