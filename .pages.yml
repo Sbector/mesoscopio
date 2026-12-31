@@ -1,6 +1,24 @@
 media:
-  input: public/models
-  output: /models
+  # La primera es la que usan los campos que no indican otra.
+  - name: modelos
+    label: Modelos
+    input: public/models
+    output: /models
+
+  # Fotos de los avances: el sitio las aligera al publicarse.
+  - name: avances_fotos
+    label: Fotos de avances
+    input: src/assets/avances
+    output: /src/assets/avances
+    extensions: [jpg, jpeg, png, webp]
+    rename: safe
+
+  - name: avances_archivos
+    label: Videos y documentos de avances
+    input: public/avances
+    output: /avances
+    extensions: [mp4, pdf]
+    rename: safe
 
 content:
   - name: modelos
@@ -56,6 +74,167 @@ content:
         label: Model hash
         type: string
         hidden: true
+
+  - name: avances
+    label: Avances del aparato
+    type: collection
+    path: src/data/avances
+    format: yaml-frontmatter
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [titulo_es, fecha]
+      primary: titulo_es
+      sort: [fecha, titulo_es]
+      default:
+        sort: fecha
+        order: desc
+
+    fields:
+      - name: titulo_es
+        label: Título (ES)
+        type: string
+        required: true
+
+      - name: titulo_en
+        label: Título (EN)
+        description: Si queda vacío, la versión en inglés muestra el español.
+        type: string
+
+      - name: fecha
+        label: Fecha
+        type: date
+        required: true
+
+      - name: texto_es
+        label: Texto (ES)
+        description: Una línea vacía separa párrafos.
+        type: text
+        required: true
+
+      - name: texto_en
+        label: Texto (EN)
+        type: text
+
+      - name: imagenes
+        label: Imágenes
+        type: object
+        list: true
+        fields:
+          - name: imagen
+            label: Imagen (jpg, png o webp)
+            description: El repositorio es público. Quita la ubicación de la foto antes de subirla.
+            type: image
+            options:
+              media: avances_fotos
+
+          - name: pie_es
+            label: Pie de foto (ES)
+            description: Qué se ve, la fecha y si es foto real, simulación o animación.
+            type: text
+
+          - name: pie_en
+            label: Pie de foto (EN)
+            type: text
+
+      - name: videos
+        label: Videos
+        type: object
+        list: true
+        fields:
+          - name: video
+            label: Video (mp4)
+            type: file
+            options:
+              media: avances_archivos
+              extensions: [mp4]
+              maxsize: 20MB
+
+          - name: portada
+            label: Portada (imagen antes de reproducir)
+            type: image
+            options:
+              media: avances_fotos
+
+          - name: pie_es
+            label: Pie de video (ES)
+            type: text
+
+          - name: pie_en
+            label: Pie de video (EN)
+            type: text
+
+      - name: documentos
+        label: Documentos para descargar
+        type: object
+        list: true
+        fields:
+          - name: archivo
+            label: Documento (pdf)
+            type: file
+            options:
+              media: avances_archivos
+              extensions: [pdf]
+              maxsize: 20MB
+
+          - name: nombre_es
+            label: Nombre (ES)
+            type: string
+
+          - name: nombre_en
+            label: Nombre (EN)
+            type: string
+
+          - name: nota_es
+            label: Nota (ES)
+            type: text
+
+          - name: nota_en
+            label: Nota (EN)
+            type: text
+
+  - name: estado
+    label: Estado del aparato
+    type: file
+    path: src/data/estado/aparato.md
+    format: yaml-frontmatter
+
+    fields:
+      - name: partes
+        label: Partes
+        type: object
+        list: true
+        fields:
+          - name: parte_es
+            label: Parte (ES)
+            type: string
+            required: true
+
+          - name: parte_en
+            label: Parte (EN)
+            type: string
+
+          - name: estado
+            label: Estado
+            type: select
+            required: true
+            options:
+              values:
+                - value: probado
+                  label: Probado
+                - value: en_pruebas
+                  label: En pruebas
+                - value: en_diseno
+                  label: En diseño
+                - value: pendiente
+                  label: Pendiente
+
+          - name: nota_es
+            label: Nota (ES)
+            type: text
+
+          - name: nota_en
+            label: Nota (EN)
+            type: text
 
   - name: landing
     label: Landing Page
