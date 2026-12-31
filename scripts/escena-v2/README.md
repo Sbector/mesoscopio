@@ -15,3 +15,12 @@ teléfono con luz polarizada y filtro con engrane, mesa giratoria y fondo negro)
 
 Para regenerar: `sh scripts/escena-v2/construir.sh` desde la raíz del repo.
 Los textos de cada paso están en `src/data/escaner.ts`, con la misma clave que la cámara.
+
+## Aspecto de la escena
+
+El GLB no lleva el estilo: lo aplica el sitio al cargarlo, así que sirve con cualquier modelo.
+
+- `src/components/escaner/plano.js`: dibujo técnico (aristas, líneas ocultas y silueta). Lo que cuelga
+  del nodo `Objeto` conserva su textura. El arco con el ángulo usa los nodos `Brazo` y `Modulo1`.
+- `src/components/escaner/realista.js`: materiales del modelo con luz de estudio y sombras.
+- Colores, luces y estilo por omisión: `src/data/escaner.ts`. Para comparar: `/?estilo=plano` y `/?estilo=realista`.
