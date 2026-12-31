@@ -50,7 +50,7 @@ export function aplicarRealista({ renderer, scene, raiz, config }) {
     // Los negros puros se leen como huecos: se suben a un gris muy oscuro que sí recibe luz.
     const l = luminancia(m.color);
     if (l < config.negroMinimo) m.color.lerp(new THREE.Color("#8f9bb0"), config.negroMinimo - l);
-    if (m.name === "acr") {
+    if (m.name === "telefono" || m.name === "lente") {
       const pulido = new THREE.MeshPhysicalMaterial({
         name: m.name,
         color: m.color,

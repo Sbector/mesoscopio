@@ -3,11 +3,11 @@
  "secciones": [
   {
    "camara": "CAM_01_Objeto",
-   "pInicio": 0,
+   "pInicio": 0.0,
    "pFin": 0.1194
   },
   {
-   "camara": "CAM_02_Altura",
+   "camara": "CAM_02_Distancia",
    "pInicio": 0.1194,
    "pFin": 0.2537
   },
@@ -34,7 +34,7 @@
   {
    "camara": "CAM_07_Modelo",
    "pInicio": 0.8806,
-   "pFin": 1
+   "pFin": 1.0
   }
  ]
 }
