@@ -1,13 +1,13 @@
 # Mesoscopio
 
-Sitio web del Mesoscopio, un escáner 3D de mesa que usa un teléfono para fotogrametría con luz polarizada cruzada. El sitio presenta el dispositivo y funciona como un museo virtual de los objetos escaneados con él, curado por el público.
+Sitio web de Mesoscopio, un museo virtual curado por el público, y del aparato que le da nombre: un escáner 3D de mesa, en desarrollo, que usa un teléfono para fotogrametría con luz polarizada cruzada.
 
 En línea: <https://mesosc.sbector.com>
 
 ## Qué hay en el sitio
 
 - **Inicio**: presenta el museo, explica al desplazarse cómo funciona el escáner (escena 3D) y cierra con la invitación a participar. Textos en `src/data/inicio.ts` y `src/data/escaner.ts`.
-- **Objetos** (`/modelos`): galería de objetos escaneados; cada uno tiene su ficha y un visor 3D.
+- **Colección** (`/modelos`): galería de objetos escaneados; cada uno tiene su ficha y un visor 3D.
 - **Avances** (`/avances`): estado del aparato por partes y novedades con fecha, fotos, videos y documentos. Se editan en Pages CMS (Avances del aparato y Estado del aparato).
 - **Acerca de** (`/about`): el proyecto, formas de participar y apoyo.
 

@@ -1,0 +1,36 @@
+---
+// Etiquetas para compartir una página en redes (Open Graph y Twitter/X card). Va en <Fragment slot="head">.
+import { IMAGEN_RESPALDO } from "@/lib/compartir";
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+  ruta: string;
+  imagen?: string;
+  textoImagen?: string;
+}
+
+const {
+  titulo,
+  descripcion,
+  ruta,
+  imagen = IMAGEN_RESPALDO,
+  textoImagen = "Un museo curado por el público, con tres objetos de la colección de Mesoscopio",
+} = Astro.props;
+const base = Astro.site ?? Astro.url;
+const url = new URL(ruta, base).href;
+const urlImagen = new URL(imagen, base).href;
+---
+
+<link rel="canonical" href={url} />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Mesoscopio" />
+<meta property="og:locale" content="es_MX" />
+<meta property="og:title" content={titulo} />
+<meta property="og:description" content={descripcion} />
+<meta property="og:url" content={url} />
+<meta property="og:image" content={urlImagen} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={textoImagen} />
+<meta name="twitter:card" content="summary_large_image" />

@@ -1,12 +1,18 @@
 ---
 import Layout from "@/layouts/Layout.astro";
+import FichaCompartir from "@/components/FichaCompartir.astro";
 import ModelsGrid from "@/components/ModelsGrid.astro";
 import { getCollection } from "astro:content";
 
 const modelos = await getCollection("modelos");
+const titulo = "Colección | Mesoscopio";
+const descripcion = "Los primeros objetos escaneados en 3D de Mesoscopio, un museo virtual curado por el público.";
 ---
 
-<Layout lang="es">
+<Layout title={titulo} description={descripcion} lang="es">
+	<Fragment slot="head">
+		<FichaCompartir titulo={titulo} descripcion={descripcion} ruta="/modelos" />
+	</Fragment>
 	<main class="grow">
 		<ModelsGrid models={modelos} />
 	</main>

@@ -3,14 +3,16 @@ import Layout from "@/layouts/Layout.astro";
 import EscanerHero from "@/components/EscanerHero.jsx";
 import InicioApertura from "@/components/InicioApertura.astro";
 import InicioCierre from "@/components/InicioCierre.astro";
+import FichaCompartir from "@/components/FichaCompartir.astro";
 import { apertura } from "@/data/inicio";
+
+const titulo = `Mesoscopio | ${apertura.titulo.es}`;
 ---
 
-<Layout
-  title={`Mesoscopio | ${apertura.titulo.es}`}
-  description={apertura.texto.es}
-  lang="es"
->
+<Layout title={titulo} description={apertura.texto.es} lang="es">
+  <Fragment slot="head">
+    <FichaCompartir titulo={titulo} descripcion={apertura.texto.es} ruta="/" />
+  </Fragment>
   <main class="grow h-full">
     <InicioApertura />
     <EscanerHero client:idle />
