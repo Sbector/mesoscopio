@@ -105,6 +105,11 @@ content:
         type: date
         required: true
 
+      - name: orden
+        label: Orden en el mismo día (opcional)
+        description: Si hay varios avances con la misma fecha, el número menor va primero.
+        type: number
+
       - name: texto_es
         label: Texto (ES)
         description: Una línea vacía separa párrafos.

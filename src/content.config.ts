@@ -63,6 +63,8 @@ const avances = defineCollection({
     titulo_es: z.string(),
     titulo_en: textoOpcional,
     fecha: z.coerce.date(),
+    // Solo cuenta entre avances del mismo día: el número menor va primero.
+    orden: z.coerce.number().nullish().transform((v) => v ?? 0),
     texto_es: z.string(),
     texto_en: textoOpcional,
     // Rutas dentro de src/assets/avances
