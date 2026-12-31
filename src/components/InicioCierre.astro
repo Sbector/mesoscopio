@@ -1,0 +1,21 @@
+---
+import EnlaceIdioma from "./EnlaceIdioma.astro";
+import { botones, cierre } from "@/data/inicio";
+---
+
+<section class="snap-start snap-always flex min-h-[70%] flex-col justify-center bg-white px-5 py-16 sm:px-6 lg:px-8">
+  <div class="mx-auto w-full max-w-6xl">
+    <h2 class="text-balance">
+      <span data-i18n="es">{cierre.titulo.es}</span>
+      <span data-i18n="en">{cierre.titulo.en}</span>
+    </h2>
+    <p class="mt-5 max-w-[38rem] text-base sm:text-lg">
+      <span data-i18n="es">{cierre.texto.es}</span>
+      <span data-i18n="en">{cierre.texto.en}</span>
+    </p>
+    <div class="mt-7 flex flex-wrap gap-3">
+      <EnlaceIdioma {...botones.participar} class="btn-inicio" />
+      <EnlaceIdioma {...botones.coleccion} class="btn-secondary" />
+    </div>
+  </div>
+</section>

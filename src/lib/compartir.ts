@@ -16,7 +16,7 @@ interface DatosObjeto {
 /**
  * Arma la descripción para compartir a partir de la descripción del objeto
  * y de los campos opcionales de autor y medidas (sin repetir lo que ya diga).
- * Ej.: "Rana, 2024 · 3.7 x 6 x 5.9 cm · Angelina Fernández. Objeto escaneado en 3D con el Mesoscopio."
+ * Ej.: "Rana, 2024 · 3.7 x 6 x 5.9 cm · Angelina Fernández. Objeto escaneado en 3D como parte del proyecto Mesoscopio."
  */
 export function descripcionParaCompartir({ title, description, autor, medidas }: DatosObjeto): string {
   const lineas = (description ?? "")
@@ -28,7 +28,8 @@ export function descripcionParaCompartir({ title, description, autor, medidas }:
   if (medidas?.trim() && !yaDice(medidas.trim())) lineas.push(medidas.trim());
   if (autor?.trim() && !yaDice(autor.trim())) lineas.push(`Autor: ${autor.trim()}`);
 
-  const cierre = "Objeto escaneado en 3D con el Mesoscopio.";
+  // Las piezas se escanearon con distintas versiones del aparato y con ejercicios previos.
+  const cierre = "Objeto escaneado en 3D como parte del proyecto Mesoscopio.";
   if (lineas.length === 0) return cierre;
 
   let texto = lineas.join(" · ");

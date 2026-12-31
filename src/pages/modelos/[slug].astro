@@ -22,7 +22,7 @@ const tituloCompartir = `${title} | Mesoscopio`;
 const descripcionCompartir = descripcionParaCompartir({ title, description, autor, medidas });
 const urlCanonica = new URL(`/modelos/${item.id}`, Astro.site ?? Astro.url).href;
 const imagenCompartir = new URL(imagenParaCompartir(item.id, share_image, preview), Astro.site ?? Astro.url).href;
-const textoImagen = `Modelo 3D de ${title}, escaneado con el Mesoscopio`;
+const textoImagen = `Modelo 3D de ${title}, de la colección de Mesoscopio`;
 
 // Autor y medidas del CMS que la descripción todavía no menciona
 const datosExtra = [medidas, autor && `Autor: ${autor}`].filter(

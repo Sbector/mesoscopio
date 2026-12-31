@@ -85,6 +85,11 @@
     @apply px-6 py-3 bg-clay-500 hover:bg-clay-600 text-earth-50 font-semibold rounded-lg transition-colors duration-200;
   }
 
+  /* Botón principal del inicio: más contraste que btn-primary sobre fondo blanco */
+  .btn-inicio {
+    @apply px-6 py-3 bg-earth-900 hover:bg-earth-700 text-earth-50 font-semibold rounded-lg transition-colors duration-200;
+  }
+
   .btn-secondary {
     @apply px-6 py-3 bg-earth-200 text-earth-800 font-semibold rounded-lg hover:bg-earth-300 dark:bg-earth-700 dark:text-earth-100 dark:hover:bg-earth-600 transition-colors duration-200;
   }

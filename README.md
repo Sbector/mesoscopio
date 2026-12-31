@@ -6,7 +6,7 @@ En línea: <https://mesosc.sbector.com>
 
 ## Qué hay en el sitio
 
-- **Inicio**: escena 3D del escáner que explica, al desplazarse, cómo funciona.
+- **Inicio**: presenta el museo, explica al desplazarse cómo funciona el escáner (escena 3D) y cierra con la invitación a participar. Textos en `src/data/inicio.ts` y `src/data/escaner.ts`.
 - **Objetos** (`/modelos`): galería de objetos escaneados; cada uno tiene su ficha y un visor 3D.
 - **Acerca de** (`/about`): el proyecto, formas de participar y apoyo.
 

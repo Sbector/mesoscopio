@@ -1,14 +1,19 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import EscanerHero from "@/components/EscanerHero.jsx";
+import InicioApertura from "@/components/InicioApertura.astro";
+import InicioCierre from "@/components/InicioCierre.astro";
+import { apertura } from "@/data/inicio";
 ---
 
 <Layout
-  title="Mesoscopio | Escáner 3D"
-  description="Recorrido interactivo del escáner 3D de Mesoscopio"
+  title={`Mesoscopio | ${apertura.titulo.es}`}
+  description={apertura.texto.es}
   lang="es"
 >
   <main class="grow h-full">
-    <EscanerHero client:visible />
+    <InicioApertura />
+    <EscanerHero client:idle />
+    <InicioCierre />
   </main>
 </Layout>
