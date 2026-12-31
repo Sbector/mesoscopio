@@ -47,60 +47,61 @@ const textoOpcional = z
   .string()
   .nullish()
   .transform((v) => v?.trim() || undefined);
-const lista = <T extends z.ZodTypeAny>(item: T) =>
-  z
-    .array(item)
-    .nullish()
-    .transform((v) => v ?? []);
 
-// Novedades del aparato, de la más reciente a la más antigua en /avances.
-const avances = defineCollection({
+// Página del aparato (/avances): qué es, las ideas que lo cambiaron y cómo va.
+const aparato = defineCollection({
   loader: glob({
     pattern: "**/*.md",
-    base: "./src/data/avances",
+    base: "./src/data/aparato",
   }),
   schema: z.object({
     titulo_es: z.string(),
     titulo_en: textoOpcional,
-    fecha: z.coerce.date(),
-    // Solo cuenta entre avances del mismo día: el número menor va primero.
-    orden: z.coerce.number().nullish().transform((v) => v ?? 0),
-    texto_es: z.string(),
-    texto_en: textoOpcional,
-    // Rutas dentro de src/assets/avances
-    imagenes: lista(z.object({ imagen: textoOpcional, pie_es: textoOpcional, pie_en: textoOpcional })),
-    videos: lista(
-      z.object({ video: textoOpcional, portada: textoOpcional, pie_es: textoOpcional, pie_en: textoOpcional })
-    ),
-    documentos: lista(
-      z.object({
-        archivo: textoOpcional,
-        nombre_es: textoOpcional,
-        nombre_en: textoOpcional,
-        nota_es: textoOpcional,
-        nota_en: textoOpcional,
-      })
-    ),
+    intro_es: z.string(),
+    intro_en: textoOpcional,
+    // Las imágenes son rutas dentro de src/assets/avances
+    foto: textoOpcional,
+    foto_pie_es: textoOpcional,
+    foto_pie_en: textoOpcional,
+    etapas_titulo_es: textoOpcional,
+    etapas_titulo_en: textoOpcional,
+    etapas: z
+      .array(
+        z.object({
+          version: z.coerce.string(),
+          texto_es: z.string(),
+          texto_en: textoOpcional,
+          foto: textoOpcional,
+          foto_pie_es: textoOpcional,
+          foto_pie_en: textoOpcional,
+        })
+      )
+      .nullish()
+      .transform((v) => v ?? []),
+    ideas_titulo_es: z.string(),
+    ideas_titulo_en: textoOpcional,
+    ideas: z
+      .array(
+        z.object({
+          titulo_es: z.string(),
+          titulo_en: textoOpcional,
+          texto_es: z.string(),
+          texto_en: textoOpcional,
+        })
+      )
+      .nullish()
+      .transform((v) => v ?? []),
+    video: textoOpcional,
+    portada: textoOpcional,
+    video_pie_es: textoOpcional,
+    video_pie_en: textoOpcional,
+    existe_es: z.string(),
+    existe_en: textoOpcional,
+    falta_es: z.string(),
+    falta_en: textoOpcional,
+    ia_es: textoOpcional,
+    ia_en: textoOpcional,
   }),
 });
 
-// Resumen por partes que abre la página de avances.
-const estado = defineCollection({
-  loader: glob({
-    pattern: "**/*.md",
-    base: "./src/data/estado",
-  }),
-  schema: z.object({
-    partes: lista(
-      z.object({
-        parte_es: z.string(),
-        parte_en: textoOpcional,
-        estado: z.enum(["probado", "en_pruebas", "en_diseno", "pendiente"]),
-        nota_es: textoOpcional,
-        nota_en: textoOpcional,
-      })
-    ),
-  }),
-});
-
-export const collections = { modelos, landing, avances, estado };
+export const collections = { modelos, landing, aparato };

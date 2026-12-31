@@ -1,0 +1,16 @@
+---
+// Enlace para escribir al proyecto, con el asunto ya puesto en cada idioma.
+import { correo } from "@/data/inicio";
+
+interface Props {
+  es: string
+  en: string
+  asunto: { es: string; en: string }
+  class?: string
+}
+
+const { es, en, asunto, class: clase } = Astro.props
+---
+
+<a data-i18n="es" href={correo.enlace(asunto.es)} class={clase}>{es}</a>
+<a data-i18n="en" href={correo.enlace(asunto.en)} class={clase}>{en}</a>

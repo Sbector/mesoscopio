@@ -1,6 +1,7 @@
 ---
 import EnlaceIdioma from "./EnlaceIdioma.astro";
-import { botones, cierre } from "@/data/inicio";
+import EnlaceCorreo from "./EnlaceCorreo.astro";
+import { asuntos, botones, cierre } from "@/data/inicio";
 ---
 
 <section class="snap-start snap-always flex min-h-[70%] flex-col justify-center bg-white px-5 py-16 sm:px-6 lg:px-8">
@@ -14,8 +15,8 @@ import { botones, cierre } from "@/data/inicio";
       <span data-i18n="en">{cierre.texto.en}</span>
     </p>
     <div class="mt-7 flex flex-wrap gap-2 sm:gap-3">
-      <EnlaceIdioma {...botones.participar} class="btn-inicio max-sm:px-4" />
-      <EnlaceIdioma {...botones.coleccion} class="btn-secondary max-sm:px-4" />
+      <EnlaceCorreo es="Contar mi objeto" en="Share my object" asunto={asuntos.objeto} class="btn-inicio max-sm:px-4" />
+      <EnlaceIdioma {...botones.participar} class="btn-secondary max-sm:px-4" />
     </div>
     <p class="mt-6 text-sm">
       <EnlaceIdioma {...cierre.verAvances} class="font-medium text-earth-700 underline underline-offset-4 hover:text-earth-900" />

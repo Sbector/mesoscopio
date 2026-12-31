@@ -47,7 +47,7 @@ const {
           <span data-i18n="en">{ways_title_en}</span>
           <span data-i18n="es">{ways_title_es}</span>
         </h3>
-        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <ul class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {ways_en.map((way, i) => {
             const es = ways_es[i] ?? way
             const inner = (
@@ -64,7 +64,12 @@ const {
             )
             return (
               <li class="p-5 bg-earth-100 dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-                {way.href?.startsWith("/") ? (
+                {way.href?.startsWith("mailto:") ? (
+                  <>
+                    <a data-i18n="es" href={es.href ?? way.href} class="block hover:text-clay-600 transition-colors">{inner}</a>
+                    <a data-i18n="en" href={way.href} class="block hover:text-clay-600 transition-colors">{inner}</a>
+                  </>
+                ) : way.href?.startsWith("/") ? (
                   <>
                     <a data-i18n="es" href={way.href} class="block hover:text-clay-600 transition-colors">{inner}</a>
                     <a data-i18n="en" href={`${way.href}?lang=en`} class="block hover:text-clay-600 transition-colors">{inner}</a>
