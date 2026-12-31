@@ -8,6 +8,7 @@ En línea: <https://mesosc.sbector.com>
 
 - **Inicio**: presenta el museo, explica al desplazarse cómo funciona el escáner (escena 3D) y cierra con la invitación a participar. Textos en `src/data/inicio.ts` y `src/data/escaner.ts`.
 - **Objetos** (`/modelos`): galería de objetos escaneados; cada uno tiene su ficha y un visor 3D.
+- **Avances** (`/avances`): estado del aparato por partes y novedades con fecha, fotos, videos y documentos. Se editan en Pages CMS (Avances del aparato y Estado del aparato).
 - **Acerca de** (`/about`): el proyecto, formas de participar y apoyo.
 
 ## Tecnología
@@ -22,10 +23,13 @@ En línea: <https://mesosc.sbector.com>
 ```text
 public/
   models/        Modelos GLB de los objetos (los sube Pages CMS)
+  avances/       Videos y PDF de los avances (los sube Pages CMS)
   previews/      Videos WebM de vista previa (los genera la acción de GitHub)
   escaner/       Escena GLB del escáner para el inicio
   draco/         Decodificador Draco para modelos comprimidos
 src/
+  assets/avances/ Fotos de los avances; Astro las aligera al publicar
+  data/avances/  Un .md por avance; data/estado/ tiene el resumen por partes
   data/modelos/  Una ficha .md por objeto (título, descripción, modelo)
   data/landing/  Textos de las páginas
   components/    Componentes Astro y React (visores, secciones)

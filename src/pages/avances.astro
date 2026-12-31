@@ -1,0 +1,195 @@
+---
+import { Image, getImage } from "astro:assets";
+import { getCollection } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import EnlaceIdioma from "@/components/EnlaceIdioma.astro";
+
+const titulo = { es: "Avances del aparato", en: "Device progress" };
+const intro = {
+  es: "El escáner de Mesoscopio está en desarrollo. Aquí se registra lo que ya se probó y lo que falta.",
+  en: "The Mesoscopio scanner is in development. This page records what has been tested and what is still to come.",
+};
+const etiquetas = {
+  probado: { es: "Probado", en: "Tested", punto: "bg-emerald-600" },
+  en_pruebas: { es: "En pruebas", en: "In testing", punto: "bg-amber-500" },
+  en_diseno: { es: "En diseño", en: "In design", punto: "bg-sky-600" },
+  pendiente: { es: "Pendiente", en: "To do", punto: "bg-earth-400" },
+};
+
+// Las fotos se guardan en src/assets/avances para que Astro las aligere y les quite los metadatos.
+const fotos = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/avances/*.{jpg,JPG,jpeg,JPEG,png,PNG,webp,WEBP}",
+  { eager: true }
+);
+const foto = (ruta?: string) => (ruta ? fotos[ruta]?.default : undefined);
+
+const avances = (await getCollection("avances"))
+  .sort((a, b) => b.data.fecha.valueOf() - a.data.fecha.valueOf() || a.id.localeCompare(b.id))
+  .map(({ id, data }) => ({
+    id,
+    ...data,
+    imagenes: data.imagenes.flatMap((i) => {
+      const src = foto(i.imagen);
+      return src ? [{ ...i, src }] : [];
+    }),
+    videos: data.videos.flatMap((v) => (v.video ? [{ ...v, video: v.video, src: foto(v.portada) }] : [])),
+    documentos: data.documentos.flatMap((d) => (d.archivo ? [{ ...d, archivo: d.archivo }] : [])),
+  }));
+const partes = (await getCollection("estado")).flatMap((e) => e.data.partes);
+
+const portadas = new Map<string, string>();
+for (const v of avances.flatMap((a) => a.videos)) {
+  if (v.src) portadas.set(v.video, (await getImage({ src: v.src, width: 1280, format: "webp" })).src);
+}
+
+// Imagen al compartir: la primera foto del avance más reciente que tenga una.
+const principal = avances.flatMap((a) => a.imagenes)[0]?.src ?? avances.flatMap((a) => a.videos)[0]?.src;
+const imagenRuta = principal
+  ? (await getImage({ src: principal, width: 1200, height: 630, fit: "cover", format: "jpg" })).src
+  : "/og/mesoscopio.jpg";
+const base = Astro.site ?? Astro.url;
+const imagenCompartir = new URL(imagenRuta, base).href;
+const urlCanonica = new URL("/avances", base).href;
+const tituloPagina = `${titulo.es} | Mesoscopio`;
+
+const formatoFecha = (fecha: Date, idioma: "es" | "en") =>
+  fecha.toLocaleDateString(idioma === "es" ? "es-MX" : "en-US", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+const parrafos = (texto: string) => texto.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+const idiomas = ["es", "en"] as const;
+---
+
+<Layout title={tituloPagina} description={intro.es} lang="es">
+  <Fragment slot="head">
+    <link rel="canonical" href={urlCanonica} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mesoscopio" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:title" content={tituloPagina} />
+    <meta property="og:description" content={intro.es} />
+    <meta property="og:url" content={urlCanonica} />
+    <meta property="og:image" content={imagenCompartir} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </Fragment>
+
+  <main class="grow bg-white px-5 py-12 sm:px-6 sm:py-16 lg:px-8">
+    <div class="mx-auto max-w-5xl">
+      <h1 class="text-balance">
+        {idiomas.map((i) => <span data-i18n={i}>{titulo[i]}</span>)}
+      </h1>
+      <p class="mt-5 max-w-[38rem] text-base sm:text-lg">
+        {idiomas.map((i) => <span data-i18n={i}>{intro[i]}</span>)}
+      </p>
+
+      {partes.length > 0 && (
+        <dl class="mt-10 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
+          {partes.map((p) => {
+            const etiqueta = etiquetas[p.estado];
+            const nota = { es: p.nota_es, en: p.nota_en ?? p.nota_es };
+            return (
+              <div class="border-t border-earth-300 py-4">
+                <dt class="font-semibold text-earth-900">
+                  <span data-i18n="es">{p.parte_es}</span>
+                  <span data-i18n="en">{p.parte_en ?? p.parte_es}</span>
+                </dt>
+                <dd class="mt-1">
+                  <span class="flex items-center gap-2 text-sm font-medium text-earth-800">
+                    <span class={`h-2 w-2 shrink-0 rounded-full ${etiqueta.punto}`} aria-hidden="true" />
+                    {idiomas.map((i) => <span data-i18n={i}>{etiqueta[i]}</span>)}
+                  </span>
+                  {nota.es && (
+                    <span class="mt-2 block text-sm leading-relaxed text-earth-600">
+                      {idiomas.map((i) => <span data-i18n={i}>{nota[i]}</span>)}
+                    </span>
+                  )}
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      )}
+
+      <ol class="mt-12 sm:mt-16">
+        {avances.map((a) => (
+          <li id={a.id} class="scroll-mt-8 border-t border-earth-300 py-10 lg:grid lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-10 lg:py-14">
+            <time datetime={a.fecha.toISOString().slice(0, 10)} class="block text-sm text-earth-600 lg:pt-1.5">
+              {idiomas.map((i) => <span data-i18n={i}>{formatoFecha(a.fecha, i)}</span>)}
+            </time>
+            <div class="mt-2 max-w-[44rem] lg:mt-0">
+              <h2 class="!text-2xl text-balance sm:!text-3xl">
+                <span data-i18n="es">{a.titulo_es}</span>
+                <span data-i18n="en">{a.titulo_en ?? a.titulo_es}</span>
+              </h2>
+              {idiomas.map((i) => (
+                <div data-i18n={i} class="mt-4 space-y-4">
+                  {parrafos(i === "en" ? (a.texto_en ?? a.texto_es) : a.texto_es).map((p) => <p>{p}</p>)}
+                </div>
+              ))}
+
+              {a.imagenes.map((img) => (
+                <figure class="mt-8">
+                  <Image
+                    src={img.src}
+                    alt={img.pie_es ?? a.titulo_es}
+                    widths={[480, 720, 1080, 1440]}
+                    sizes="(min-width: 1024px) 44rem, calc(100vw - 2.5rem)"
+                    class="h-auto w-full rounded-lg"
+                  />
+                  <figcaption class="mt-3 text-sm leading-relaxed text-earth-600">
+                    <span data-i18n="es">{img.pie_es}</span>
+                    <span data-i18n="en">{img.pie_en ?? img.pie_es}</span>
+                  </figcaption>
+                </figure>
+              ))}
+
+              {a.videos.map((v) => (
+                <figure class="mt-8">
+                  <video
+                    controls
+                    playsinline
+                    preload="none"
+                    poster={portadas.get(v.video)}
+                    class="aspect-video w-full rounded-lg border border-earth-200 bg-earth-100"
+                    aria-label={v.pie_es ?? a.titulo_es}
+                  >
+                    <source src={v.video} type="video/mp4" />
+                  </video>
+                  <figcaption class="mt-3 text-sm leading-relaxed text-earth-600">
+                    <span data-i18n="es">{v.pie_es}</span>
+                    <span data-i18n="en">{v.pie_en ?? v.pie_es}</span>
+                  </figcaption>
+                </figure>
+              ))}
+
+              {a.documentos.map((d) => (
+                <div class="mt-8 border-l-2 border-earth-300 pl-4">
+                  <a href={d.archivo} target="_blank" rel="noopener" class="font-medium text-earth-900 underline underline-offset-4 hover:text-earth-600">
+                    <span data-i18n="es">{d.nombre_es ?? "Documento (PDF)"}</span>
+                    <span data-i18n="en">{d.nombre_en ?? d.nombre_es ?? "Document (PDF)"}</span>
+                  </a>
+                  {d.nota_es && (
+                    <p class="mt-1 text-sm leading-relaxed text-earth-600">
+                      <span data-i18n="es">{d.nota_es}</span>
+                      <span data-i18n="en">{d.nota_en ?? d.nota_es}</span>
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <div class="flex flex-wrap gap-2 border-t border-earth-300 pt-10 sm:gap-3">
+        <EnlaceIdioma es="Cómo participar" en="How to take part" href="/about" ancla="#participar" class="btn-inicio max-sm:px-4" />
+        <EnlaceIdioma es="Ver la colección" en="See the collection" href="/modelos" class="btn-secondary max-sm:px-4" />
+      </div>
+    </div>
+  </main>
+</Layout>

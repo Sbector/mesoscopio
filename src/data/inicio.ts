@@ -15,6 +15,7 @@ export const cierre = {
     es: "El escáner sigue en desarrollo. Cuando comiencen las campañas de escaneo, cualquier persona podrá proponer un objeto para el museo.",
     en: "The scanner is still in development. Once the scanning campaigns begin, anyone will be able to propose an object for the museum.",
   },
+  verAvances: { es: "Cómo va el aparato", en: "How the device is coming along", href: "/avances" },
 };
 
 export const botones = {
