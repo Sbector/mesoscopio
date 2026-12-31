@@ -1,0 +1,60 @@
+---
+import { getCollection } from "astro:content";
+import EnlaceIdioma from "./EnlaceIdioma.astro";
+import { apertura, botones, objetosApertura } from "@/data/inicio";
+
+const fichas = new Set((await getCollection("modelos")).map((m) => m.id));
+const objetos = objetosApertura.filter((o) => fichas.has(o.id));
+---
+
+<!-- El fondo es blanco puro para que las imágenes de los objetos no muestren su recuadro. -->
+<section class="snap-start snap-always min-h-full flex flex-col justify-center bg-white px-5 py-6 sm:px-6 sm:py-8 lg:px-8">
+  <div class="mx-auto grid w-full max-w-6xl items-center gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14">
+    <div>
+      <h1 class="text-balance">
+        <span data-i18n="es">{apertura.titulo.es}</span>
+        <span data-i18n="en">{apertura.titulo.en}</span>
+      </h1>
+      <p class="mt-5 max-w-[34rem] text-base sm:text-lg">
+        <span data-i18n="es">{apertura.texto.es}</span>
+        <span data-i18n="en">{apertura.texto.en}</span>
+      </p>
+      <div class="mt-7 flex flex-wrap gap-2 sm:gap-3">
+        <EnlaceIdioma {...botones.coleccion} class="btn-inicio max-sm:px-4" />
+        <EnlaceIdioma {...botones.participar} class="btn-secondary max-sm:px-4" />
+      </div>
+    </div>
+
+    <ul class="grid grid-cols-3 gap-4 sm:gap-8">
+      {objetos.map(({ id, imagen, nombre, detalle }) => (
+        <li>
+          {(["es", "en"] as const).map((idioma) => (
+            <a data-i18n={idioma} href={`/modelos/${id}${idioma === "en" ? "?lang=en" : ""}`} class="group block">
+              <span class="flex h-28 items-end justify-center sm:h-52 lg:h-72">
+                <img
+                  src={imagen}
+                  alt=""
+                  class="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none"
+                />
+              </span>
+              <span class="mt-4 block border-t border-earth-300 pt-3 text-xs font-semibold leading-snug text-earth-900 sm:text-sm">
+                {nombre[idioma]}
+              </span>
+              <span class="mt-1 hidden text-sm leading-snug text-earth-600 sm:block">{detalle[idioma]}</span>
+            </a>
+          ))}
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="mx-auto mt-8 w-full max-w-6xl lg:mt-12">
+    <a href="#escaner" class="inline-flex items-center gap-2 text-sm font-medium text-earth-700 hover:text-earth-900">
+      <span data-i18n="es">{apertura.verEscaner.es}</span>
+      <span data-i18n="en">{apertura.verEscaner.en}</span>
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 5v14M6 13l6 6 6-6" />
+      </svg>
+    </a>
+  </div>
+</section>

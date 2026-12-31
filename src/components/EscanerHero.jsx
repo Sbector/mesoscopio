@@ -115,6 +115,7 @@ export default function EscanerHero() {
     let vivo = true;
     let iniciado = false;
     let listo = false;
+    let fallo = false;
     let seccionesActuales = [];
     let indiceActivo = -1;
     let pObjetivo = 0;
@@ -155,8 +156,23 @@ export default function EscanerHero() {
     };
 
     const aplicarAlturaStage = () => {
+      if (fallo) return;
       const h = scroller ? scroller.clientHeight : window.innerHeight;
       if (h > 0) stage.style.height = `${h}px`;
+    };
+
+    // Sin 3D no hay recorrido: la sección se reduce al aviso para no dejar pantallas vacías.
+    const marcarError = () => {
+      fallo = true;
+      stage.style.height = "50vh";
+      setStatus("error");
+    };
+
+    // La apertura del inicio ocupa la primera pantalla; el recorrido espera a que se llegue a él.
+    const escenaALaVista = () => {
+      const viewportH = scroller ? scroller.clientHeight : window.innerHeight;
+      const tope = scroller ? scroller.getBoundingClientRect().top : 0;
+      return root.getBoundingClientRect().top - tope < viewportH / 2;
     };
 
     const progresoActual = () => {
@@ -376,6 +392,7 @@ export default function EscanerHero() {
         progressRef.current.style.transform = `scaleX(${p})`;
       }
       if (!seccionesActuales.length) return;
+      if (indiceActivo === -1 && !escenaALaVista()) return;
       const idx = indiceSeccion(p, seccionesActuales.length);
       if (idx === indiceActivo) return;
       actualizarActiva(idx);
@@ -410,7 +427,7 @@ export default function EscanerHero() {
       iniciado = true;
 
       if (!soportaWebGL()) {
-        setStatus("error");
+        marcarError();
         return;
       }
 
@@ -583,7 +600,7 @@ export default function EscanerHero() {
         })
         .catch((error) => {
           console.error("Error al cargar la escena del escáner:", error);
-          if (vivo) setStatus("error");
+          if (vivo) marcarError();
         });
     };
 
@@ -597,7 +614,7 @@ export default function EscanerHero() {
           iniciarCarga();
         }
       },
-      { root: null, rootMargin: "100% 0px 100% 0px", threshold: 0 }
+      { root: scroller, rootMargin: "100% 0px 100% 0px", threshold: 0 }
     );
     observerCarga.observe(root);
 
@@ -672,10 +689,11 @@ export default function EscanerHero() {
 
   return (
     <section
+      id="escaner"
       ref={rootRef}
       aria-label="Recorrido del escáner 3D"
       className="relative w-full bg-earth-900 text-earth-50"
-      style={{ height: alturaSeccion }}
+      style={{ height: status === "error" ? "auto" : alturaSeccion }}
     >
       <div
         ref={snapLayerRef}

@@ -1,0 +1,15 @@
+---
+// Enlace interno en los dos idiomas: la versión en inglés conserva ?lang=en al cambiar de página.
+interface Props {
+  es: string
+  en: string
+  href: string
+  ancla?: string
+  class?: string
+}
+
+const { es, en, href, ancla = "", class: clase } = Astro.props
+---
+
+<a data-i18n="es" href={`${href}${ancla}`} class={clase}>{es}</a>
+<a data-i18n="en" href={`${href}?lang=en${ancla}`} class={clase}>{en}</a>
