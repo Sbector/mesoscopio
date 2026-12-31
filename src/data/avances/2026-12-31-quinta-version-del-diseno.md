@@ -1,6 +1,6 @@
 ---
-titulo_es: Quinta versión del diseño
-titulo_en: Fifth version of the design
+titulo_es: Quinta versión del diseño simplificado
+titulo_en: Fifth version of the simplified design
 fecha: 2026-12-31
 texto_es: |-
   El diseño actual usa dos motores. Uno gira el plato donde va el objeto y el otro mueve el teléfono en un arco alrededor de él, desde un costado hasta verlo por arriba.
