@@ -31,7 +31,7 @@ export const estilosEscaner = {
     colorOcultas: "#4378bb", // aristas tapadas por otra pieza
     anguloArista: 30, // grados entre caras para dibujar una arista
     luzObjeto: 2.4,
-    intensidadLuz: 0.7,
+    intensidadLuz: 0.22,
   },
   // Materiales del modelo con luz de estudio y sombras.
   realista: {
@@ -41,7 +41,7 @@ export const estilosEscaner = {
     intensidadEntorno: 0.8,
     luzPrincipal: 1.9,
     luzContra: 2,
-    intensidadLuz: 1.2,
+    intensidadLuz: 0.5,
   },
 };
 
@@ -62,43 +62,43 @@ export const textosSecciones = {
   CAM_01_Objeto: {
     titulo: { es: "Coloca el objeto", en: "Place the object" },
     texto: {
-      es: "El objeto se coloca sobre una mesa giratoria, frente a un fondo negro que lo aísla del entorno.",
-      en: "The object rests on a turntable in front of a black backdrop that isolates it from its surroundings.",
+      es: "El objeto se coloca al centro de un plato giratorio.",
+      en: "The object is placed at the center of a turntable.",
     },
   },
-  CAM_02_Altura: {
-    titulo: { es: "Ajusta la altura", en: "Adjust the height" },
+  CAM_02_Distancia: {
+    titulo: { es: "Ajusta la distancia", en: "Set the distance" },
     texto: {
-      es: "Una manivela sube o baja el brazo hasta alinearlo con el centro del objeto, y el teléfono se acerca a la distancia adecuada.",
-      en: "A hand crank raises or lowers the arm until it lines up with the center of the object, and the phone moves to the right distance.",
+      es: "El teléfono se acerca o se aleja en cinco posiciones, según el tamaño del objeto.",
+      en: "The phone moves closer or farther in five positions, depending on the size of the object.",
     },
   },
   CAM_03_Luz: {
     titulo: { es: "Luz sin reflejos", en: "Light without glare" },
     texto: {
-      es: "Alrededor del lente, la luz pasa por un filtro polarizador. Un segundo filtro frente a la cámara se gira para eliminar los brillos y conservar el color real de la superficie.",
-      en: "Around the lens, light passes through a polarizing filter. A second filter in front of the camera is turned to remove glare and keep the true color of the surface.",
+      es: "Un aro de luz rodea la cámara y pasa por un filtro polarizador. Un segundo filtro, frente al lente, se gira a mano para eliminar los brillos y conservar el color real de la superficie.",
+      en: "A ring of light surrounds the camera and passes through a polarizing filter. A second filter, in front of the lens, is turned by hand to remove glare and keep the true color of the surface.",
     },
   },
   CAM_04_Giro: {
-    titulo: { es: "La mesa gira", en: "The table turns" },
+    titulo: { es: "El plato gira", en: "The turntable turns" },
     texto: {
-      es: "La mesa gira por pasos y, en cada pausa, el teléfono toma una fotografía hasta completar una vuelta.",
-      en: "The table turns in steps, and the phone takes a photograph at each pause until it completes a full turn.",
+      es: "Un motor gira el plato por pasos y, en cada pausa, el teléfono toma una fotografía hasta completar una vuelta.",
+      en: "A motor turns the plate in steps, and the phone takes a photograph at each pause until it completes a full turn.",
     },
   },
   CAM_05_Brazo: {
     titulo: { es: "El brazo cambia de ángulo", en: "The arm changes angle" },
     texto: {
-      es: "Al terminar cada vuelta, el brazo sube en arco alrededor del objeto y la mesa vuelve a girar, para fotografiarlo desde distintas alturas.",
-      en: "After each turn, the arm rises in an arc around the object and the table turns again, photographing it from different heights.",
+      es: "Al terminar cada vuelta, otro motor sube el brazo en arco alrededor del objeto y el plato vuelve a girar, para fotografiarlo desde distintas alturas.",
+      en: "After each turn, another motor raises the arm in an arc around the object and the plate turns again, photographing it from different heights.",
     },
   },
   CAM_06_Voltear: {
     titulo: { es: "Todas sus caras", en: "Every side" },
     texto: {
-      es: "Una vista casi cenital completa la parte superior. Después, el objeto se voltea y la captura se repite para registrar también su base.",
-      en: "A nearly overhead view completes the top. The object is then turned over and the capture is repeated to record its base as well.",
+      es: "Una vista desde arriba completa la parte superior. Después, el objeto se voltea a mano y la captura se repite para registrar también su base.",
+      en: "A view from above completes the top. The object is then turned over by hand and the capture is repeated to record its base as well.",
     },
   },
   CAM_07_Modelo: {

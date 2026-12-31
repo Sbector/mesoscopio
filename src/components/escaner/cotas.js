@@ -4,6 +4,7 @@
 import * as THREE from "three";
 
 const SEGMENTOS = 90;
+const RADIO_ANGULO = 1.32; // en radios de la cámara: pasa por detrás del teléfono
 const GRADOS_MINIMOS = 3; // con el brazo horizontal no hay ángulo que marcar
 
 export function crearCotas({ scene, raiz, anfitrion, linea }) {
@@ -24,7 +25,7 @@ export function crearCotas({ scene, raiz, anfitrion, linea }) {
   ]);
   const geoBase = new THREE.BufferGeometry().setFromPoints([
     new THREE.Vector3(0, 0, 0),
-    new THREE.Vector3(1.12, 0, 0),
+    new THREE.Vector3(RADIO_ANGULO, 0, 0),
   ]);
 
   const matPunteada = new THREE.LineDashedMaterial({
@@ -47,7 +48,7 @@ export function crearCotas({ scene, raiz, anfitrion, linea }) {
     l.renderOrder = 4;
     l.frustumCulled = false;
   }
-  angulo.scale.setScalar(1.06);
+  angulo.scale.setScalar(RADIO_ANGULO);
 
   const grupo = new THREE.Group();
   grupo.add(arco, eje, base, angulo);
@@ -89,7 +90,7 @@ export function crearCotas({ scene, raiz, anfitrion, linea }) {
       grupo.updateMatrixWorld(true);
 
       const medio = elevacion / 2;
-      z.set(Math.cos(medio), Math.sin(medio), 0).multiplyScalar(1.16);
+      z.set(Math.cos(medio), Math.sin(medio), 0).multiplyScalar(RADIO_ANGULO + 0.13);
       grupo.localToWorld(z).project(camera);
       const texto = `${grados}°`;
       if (etiqueta.textContent !== texto) etiqueta.textContent = texto;

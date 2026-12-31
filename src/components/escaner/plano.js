@@ -92,7 +92,7 @@ export function aplicarPlano({ scene, raiz, anfitrion, config }) {
         },
         uBrillo: { value: new THREE.Color(config.colorBrillo) },
         uFlash: { value: 0 },
-        uOpacidad: { value: translucido ? 0.12 : 1 },
+        uOpacidad: { value: translucido ? 0.05 : 1 },
       },
       transparent: translucido,
       depthWrite: !translucido,
