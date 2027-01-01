@@ -1,4 +1,4 @@
-"""Arma la escena del inicio con el mesoscopio mínimo v6 (celular derecho).
+"""Arma la escena del inicio con el aparato de la versión 0.3, revisión 0.3.8 (celular derecho).
 
 Uso: python escena.py <ensamble_derecho.glb> <glb con la calabaza> <salida.glb> <secciones.json>
 
@@ -13,9 +13,9 @@ import mapbox_earcut as earcut
 
 ENSAMBLE, CALABAZA, SALIDA, SECCIONES_JSON = sys.argv[1:5]
 TH0, D0 = 45.0, 140.0        # pose del ensamble de entrada
-ZP = 116.0                   # altura del pivote del brazo
-WX, WZ = -120.0, 86.0        # eje del sinfín
-Z_PLATO = 66.0               # cara de arriba del plato
+ZP = 122.0                   # altura del pivote del brazo
+WX, WZ = -160.0, 92.0        # eje del sinfín
+Z_PLATO = 75.0               # cara de arriba del disco grande, puesto sobre el plato chico
 PLIEGUE = 32.0               # ángulo a partir del cual una arista es dura
 FPS = 30
 
@@ -23,7 +23,7 @@ FPS = 30
 # prefijo del nombre -> (nodo, material)
 PIEZAS = {
     "01_caja": ("Fijo", "impreso"), "02_tapa": ("Fijo", "impreso"),
-    "03_plato": ("Plato", "impreso"), "M1_": ("Fijo", "motor"), "E_placa": ("Fijo", "electronica"),
+    "03_plato": ("Plato", "impreso"), "19_disco": ("Plato", "impreso"), "20_puente": ("Fijo", "impreso"), "M1_": ("Fijo", "motor"), "E_placa": ("Fijo", "electronica"),
     "04_torre": ("Fijo", "impreso"), "05_sinfin": ("Sinfin", "impreso"), "M2_": ("Fijo", "motor"),
     "06_brazo": ("Brazo", "impreso"), "12R_": ("Modulo1", "reflector"), "F_filtro": ("Filtro", "vidrio"),
     "09_corona": ("Filtro", "impreso"), "B_balero": ("Fijo", "acero"), "C_tornillo": ("Fijo", "acero"),
@@ -33,7 +33,7 @@ PIEZAS = {
     "K_interruptor": ("Fijo", "motor"), "17_soporte": ("Fijo", "impreso"), "S_oreja": ("Modulo1", "acero"),
     "T_tira": ("Modulo1", "led"), "08_mordaza": ("Modulo1", "mordaza"), "15_tapa": ("Modulo1", "mordaza"),
     "T_lentes": ("Modulo1", "lente"), "T_telefono": ("Modulo1", "telefono"), "07_placa": ("Modulo1", "impreso"),
-    "18_extension": ("Modulo1", "mordaza"),
+    "18_extension": ("Modulo1", "mordaza"), "21_oreja": ("Modulo1", "impreso"),
 }
 OMITIR = ("X_objeto",)
 
@@ -152,8 +152,6 @@ for n in j["nodes"]:
     if n["name"].startswith("07_placa"):   # las letras grabadas (0.6 mm) no se ven a esta escala
         P[(P[:, 2] > 0) & (P[:, 2] < 0.9), 2] = 0
         P, T = rehacer_cara(*soldar(P, T))
-    if n["name"].startswith("M1_"):   # en el ensamble, el eje del motor atraviesa el plato y tocaría el objeto
-        P[:, 2] = np.minimum(P[:, 2], Z_PLATO - 2)
     if nodo == "Sinfin": P, T = sinfin(P, T)
     if nodo == "Pinon": PIN = np.array([*(P[:, :2].min(0) + P[:, :2].max(0)) / 2, 0]); P = P - PIN
     print(f'{n["name"]:28s} {nodo:8s} {len(T):6d}')
@@ -165,7 +163,7 @@ SECCIONES = [("CAM_01_Objeto", 0, 4), ("CAM_02_Distancia", 4, 8.5), ("CAM_03_Luz
              ("CAM_05_Brazo", 18.5, 25), ("CAM_06_Voltear", 25, 29.5), ("CAM_07_Modelo", 29.5, 33.5)]
 DUR = SECCIONES[-1][2]
 D_CAPTURA = 180.0            # la más lejana de las cinco distancias: el objeto cabe entero en la foto
-TH_MIN = 8.0                 # mínimo de la v6 con el celular derecho y el lente a D_CAPTURA
+TH_MIN = 6.0                 # mínimo con el celular derecho, el disco puesto y el lente a D_CAPTURA
 suave = lambda u: (lambda x: x * x * (3 - 2 * x))(min(1, max(0, u)))
 tramo = lambda t, a, b_: suave((t - a) / (b_ - a))
 mezcla = lambda a, b_, u: a + (b_ - a) * u
@@ -211,13 +209,13 @@ def orbita(c, r, az, el):
 
 # El brazo está en -x, el celular en +y. Azimut 0 = desde +x.
 def vista(i, u):
-    if i == 0: c = (-20, 45, 125); return orbita(c, 720, -44 + 16 * u, 22), c, 30
-    if i == 1: c = (-20, 80, 130); return orbita(c, 660, -28 + 16 * u, 16), c, 30
-    if i == 2: c = (0, 85, 145); return orbita(c, 590, -50 + 14 * u, 6), c, 28
-    if i == 3: c = (-20, 70, 115); return orbita(c, 660, -34 + 20 * u, 24), c, 30
-    if i == 4: c = (-20, 60, 175); return orbita(c, 800, 2 - 10 * u, 12), c, 30
-    if i == 5: c = (-20, 50, 165); return orbita(c, 760, -16 - 22 * u, 22), c, 30
-    c = (0, 10 + 25 * suave(u), Z_OBJ + 45 * suave(u)); return orbita(c, mezcla(800, 620, suave(u)), -36 + 20 * u, 14), c, 28
+    if i == 0: c = (-45, 45, 125); return orbita(c, 800, -44 + 16 * u, 22), c, 30
+    if i == 1: c = (-45, 80, 130); return orbita(c, 740, -28 + 16 * u, 16), c, 30
+    if i == 2: c = (-15, 85, 150); return orbita(c, 620, -50 + 14 * u, 6), c, 28
+    if i == 3: c = (-45, 70, 118); return orbita(c, 740, -34 + 20 * u, 24), c, 30
+    if i == 4: c = (-45, 60, 180); return orbita(c, 860, 2 - 10 * u, 12), c, 30
+    if i == 5: c = (-45, 50, 168); return orbita(c, 840, -16 - 22 * u, 22), c, 30
+    c = (0, 10 + 32 * suave(u), Z_OBJ + 50 * suave(u)); return orbita(c, mezcla(860, 720, suave(u)), -36 + 20 * u, 14), c, 28
 
 def camara(t):
     cruce = 1.1
@@ -258,7 +256,7 @@ for t in tiempos:
     pista("FOV_Web", "scale", [f, 1, 1]); pista("FLASH_Web", "scale", [max(s["flash"], 1e-4), 1, 1])
 
 # ------------------------------------------------------------------ GLB
-bin_ = bytearray(); G = dict(asset=dict(version="2.0", generator="escena-v6"), bufferViews=[], accessors=[], meshes=[], nodes=[],
+bin_ = bytearray(); G = dict(asset=dict(version="2.0", generator="escena-aparato"), bufferViews=[], accessors=[], meshes=[], nodes=[],
     materials=[], animations=[], cameras=[dict(name="CAM_Web", type="perspective",
     perspective=dict(aspectRatio=16 / 9, yfov=math.radians(30), znear=0.005, zfar=100))],
     extensionsUsed=["KHR_draco_mesh_compression", "KHR_lights_punctual", "KHR_materials_emissive_strength", "EXT_texture_webp"],

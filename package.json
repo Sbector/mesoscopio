@@ -13,7 +13,7 @@
     "render:preview": "node scripts/render-preview.js",
     "optimizar:escaner": "sh scripts/optimizar-escaner.sh",
     "escena:v2": "sh scripts/escena-v2/construir.sh",
-    "escena:v6": "sh scripts/escena-v6/construir.sh",
+    "escena:aparato": "sh scripts/escena-aparato/construir.sh",
     "generar:compartir": "sh scripts/generar-imagenes-compartir.sh"
   },
   "dependencies": {

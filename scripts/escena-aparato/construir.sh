@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Regenera public/escaner/escaner_web.glb y public/escaner/secciones.json con el mesoscopio simplificado.
+# Regenera public/escaner/escaner_web.glb y public/escaner/secciones.json con el aparato de la versión 0.3.
 #
-# Uso: sh scripts/escena-v6/construir.sh ruta/al/mesoscopio_v6_ensamble_derecho.glb
+# Uso: sh scripts/escena-aparato/construir.sh ruta/al/ensamble_derecho.glb
 # Requisitos: python3 -m pip install numpy DracoPy mapbox_earcut
 set -eu
 AQUI="$(cd "$(dirname "$0")" && pwd)"

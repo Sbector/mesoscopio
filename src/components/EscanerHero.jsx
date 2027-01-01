@@ -13,7 +13,7 @@ import {
   textoSeccionPorDefecto,
 } from "../data/escaner";
 
-const GLB_ESTIMADO = 591700;
+const GLB_ESTIMADO = 603776;
 const REDUCIDO = "(prefers-reduced-motion: reduce)";
 
 function limitar(valor, min, max) {
