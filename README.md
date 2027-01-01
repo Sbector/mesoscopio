@@ -38,9 +38,9 @@ src/
   web_export/    Escena anterior del escáner tal como salió de Blender
 scripts/
   render-preview.js     Genera los videos de vista previa
-  escena-v6/            Genera la escena del inicio con la versión 0.3 del aparato, revisión 0.3.6 (ver su README)
+  escena-aparato/       Genera la escena del inicio con la versión 0.3 del aparato, revisión 0.3.8 (ver su README)
   escena-v2/            Escena anterior, con el mesoscopio v2
-  optimizar-escaner.sh  Aligeraba la escena anterior; no usar con las escenas v2 y v6
+  optimizar-escaner.sh  Aligeraba la escena anterior; no usar con las escenas actuales
 ```
 
 ## Trabajar en local
@@ -57,7 +57,7 @@ pnpm preview    # sirve dist/ para revisarlo antes de publicar
 Otros comandos:
 
 ```sh
-pnpm escena:v6 ensamble.glb   # regenera public/escaner/ con la revisión 0.3.6 (requiere Python; ver scripts/escena-v6)
+pnpm escena:aparato ensamble.glb   # regenera public/escaner/ con la revisión 0.3.8 (requiere Python; ver scripts/escena-aparato)
 pnpm render:preview      # genera videos de vista previa (requiere pnpm preview corriendo y ffmpeg)
 ```
 
